@@ -1303,7 +1303,7 @@ body:not(.admin-page) .logo img:hover{transform:scale(1.045);filter:drop-shadow(
 .royal-page .auth-card::after{pointer-events:none}
 
 /* Brushed-gold gear silhouettes on selected content pages */
-:where(body:has(.home-hero),body:has(.event-grid),body:has(.member-grid),body:has(.tutorial-grid),body:has(.apply-form),body.royal-page)::before{
+body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-grid)::before,body:not(.admin-page):has(.member-grid)::before,body:not(.admin-page):has(.tutorial-grid)::before,body:not(.admin-page):has(.apply-form)::before,body.royal-page::before{
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='5'%3E%3Cpath d='M86 12h28l5 17a73 73 0 0 1 14 6l15-9 20 20-9 15a73 73 0 0 1 6 14l17 5v28l-17 5a73 73 0 0 1-6 14l9 15-20 20-15-9a73 73 0 0 1-14 6l-5 17H86l-5-17a73 73 0 0 1-14-6l-15 9-20-20 9-15a73 73 0 0 1-6-14l-17-5V86l17-5a73 73 0 0 1 6-14l-9-15 20-20 15 9a73 73 0 0 1 14-6z'/%3E%3Ccircle cx='100' cy='100' r='34'/%3E%3Ccircle cx='100' cy='100' r='13'/%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='5'%3E%3Cpath d='M86 12h28l5 17a73 73 0 0 1 14 6l15-9 20 20-9 15a73 73 0 0 1 6 14l17 5v28l-17 5a73 73 0 0 1-6 14l9 15-20 20-15-9a73 73 0 0 1-14 6l-5 17H86l-5-17a73 73 0 0 1-14-6l-15 9-20-20 9-15a73 73 0 0 1-6-14l-17-5V86l17-5a73 73 0 0 1 6-14l-9-15 20-20 15 9a73 73 0 0 1 14-6z'/%3E%3Ccircle cx='100' cy='100' r='34'/%3E%3Ccircle cx='100' cy='100' r='13'/%3E%3C/g%3E%3C/svg%3E"),
