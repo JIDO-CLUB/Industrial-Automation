@@ -1317,3 +1317,26 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
  .royal-page .auth-title{font-size:clamp(2.15rem,9vw,3rem)}
  .royal-page .auth-lead{font-size:.9rem}
 }
+
+
+/* JIDO account flow: keep the student access card centered and all form
+   controls visible/clickable; these rules are scoped away from Apply. */
+.auth-shell{grid-template-columns:minmax(0,660px);justify-content:center;align-items:center;padding-top:110px;padding-bottom:70px}
+.auth-card{width:100%;box-sizing:border-box}
+.auth-tabs,.auth-tab,.auth-form,.auth-form button{position:relative;z-index:3;pointer-events:auto}
+.auth-tab{min-width:112px}
+.auth-form .auth-field{display:block;min-width:0}
+.auth-form .auth-field[hidden],.auth-form [hidden]{display:none!important}
+.auth-form input{box-sizing:border-box;display:block}
+.auth-form button:disabled{opacity:.62;cursor:wait;transform:none}
+.auth-form .forgot-password{justify-self:end;border:0;background:transparent;color:#d6b77f;font:500 .75rem 'DM Sans';cursor:pointer;padding:2px 0}
+.auth-form .forgot-password[hidden]{display:none!important}
+.auth-form .royal-submit{width:100%;margin-top:4px}
+.auth-title{font:700 clamp(2.55rem,5vw,3.7rem)/1.02 'Playfair Display',serif!important;letter-spacing:-.04em}
+.jido-profile-shell{position:relative;z-index:1;max-width:720px;min-height:calc(100vh - 170px);margin:0 auto;padding:110px 24px 70px;display:flex;align-items:center}
+.jido-profile-card{width:100%;box-sizing:border-box}
+.jido-profile-email{padding:13px 15px;margin:0 0 22px;border:1px solid rgba(222,190,133,.18);border-radius:9px;background:#080a0d;color:#c9aa73;font-size:.82rem;overflow-wrap:anywhere}
+.jido-profile-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px}
+.jido-profile-actions a{color:#d6b77f;text-decoration:none;font-size:.8rem}
+.jido-profile-actions button{cursor:pointer}
+@media(max-width:760px){.auth-shell{grid-template-columns:minmax(0,1fr);padding:105px 18px 48px}.auth-card{padding:30px 24px}.auth-brand{margin-bottom:28px}.jido-profile-shell{padding:100px 16px 45px}.jido-profile-card{padding:30px 22px}.jido-profile-actions{align-items:flex-start;flex-direction:column}}
