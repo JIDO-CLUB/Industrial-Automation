@@ -553,47 +553,6 @@ footer {
     .slide-content h3 { font-size: 2.5rem; }
 }
 
-@media screen and (max-width: 768px) {
-    main { padding-top: 100px; }
-    h2 { font-size: 2rem; }
-    
-    .menu-toggle { display: flex; }
-
-    .nav-links {
-        position: fixed; top: 0; right: 0;
-        height: 100vh; width: 75%;
-        background: rgba(15, 17, 21, 0.95);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        flex-direction: column; justify-content: center; align-items: center;
-        transform: translateX(100%);
-        transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-        border-left: 1px solid var(--border-color);
-        box-shadow: -10px 0 30px rgba(0,0,0,0.5);
-    }
-
-    .nav-links.active { transform: translateX(0); }
-    .nav-links li a { font-size: 1.3rem; }
-
-    .menu-toggle.active .bar:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
-    .menu-toggle.active .bar:nth-child(2) { opacity: 0; }
-    .menu-toggle.active .bar:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
-
-    .slider-container { height: 50vh; min-height: 350px; }
-    .slide-content h3 { font-size: 1.8rem; }
-    
-    .apply-options-header h2 { font-size: 2.2rem; }
-    
-    .btn { width: 100%; padding: 16px; margin-bottom: 10px; }
-    .apply-buttons-group { flex-direction: column; }
-}
-
-@media screen and (max-width: 480px) {
-    .section-box { padding: 25px 20px; }
-    .modern-form .form-row { grid-template-columns: 1fr; gap: 0; margin-bottom: 0; }
-    .modern-form .form-group { margin-bottom: 25px; }
-    .member-img-container { height: 200px; }
-}
 /* Red and White Animated Text */
 .red-white-text {
     text-align: center;
@@ -1008,73 +967,6 @@ main > .section-box:first-child { margin-top:0; }
 
 /* Footer */
 footer { background:rgba(7,10,12,.9);border-top:1px solid rgba(229,184,94,.14);padding:34px 24px; }
-
-/* Tablet and mobile */
-@media (max-width:900px) {
-  main { width:min(100% - 40px,760px);padding-top:126px; }
-  header { padding:9px 20px; }
-  .nav-links { gap:17px; }
-  .nav-links li a { font-size:.68rem;letter-spacing:1px; }
-  .logo img { width:96px;height:58px; }
-}
-@media (max-width:768px) {
-  header { min-height:76px;padding:8px 16px; }
-  header nav { flex-direction:row;align-items:center;gap:12px; }
-  .menu-toggle { display:flex;order:1;padding:10px;margin-left:2px; }
-  .jido-contact-row { order:2;gap:7px; }
-  .jido-contact-icon { width:34px;height:34px; }
-  .nav-links {
-    top:0;right:0;width:min(82vw,360px);height:100dvh;min-height:100vh;
-    padding:100px 28px 40px;gap:25px;align-items:flex-start;justify-content:flex-start;
-    background:rgba(9,14,17,.98);border-left:1px solid rgba(229,184,94,.2);
-    transform:translateX(105%);z-index:1050;
-  }
-  .nav-links.active { transform:translateX(0); }
-  .nav-links li { width:100%;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:14px; }
-  .nav-links li a { display:block;font-size:.9rem;letter-spacing:1.8px;padding:8px 0; }
-  .nav-links li a::after { bottom:0;right:100%; }
-  .menu-toggle { z-index:1101; }
-  main { width:calc(100% - 32px);padding:112px 0 54px; }
-  .section-box { padding:26px 22px;margin-bottom:22px;border-radius:15px; }
-  h2 { font-size:clamp(1.8rem,7vw,2.35rem); }
-  .home-hero { margin:22px auto 38px; }
-  .slider-container { height:clamp(260px,62vw,420px);min-height:260px;border-radius:13px; }
-  .slide-content { padding:0 18px 42px; }
-  .slide-content h3 { font-size:clamp(1.35rem,6vw,2rem);letter-spacing:-.02em; }
-  .slider-controls { bottom:14px;gap:9px; }
-  .member-grid,.event-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:15px; }
-  .member-img-container { height:260px; }
-  .event-card-details { padding:18px; }
-  .modal-content { width:calc(100% - 24px);max-height:88dvh;padding:54px 20px 22px; }
-  #modalDesc { padding-right:4px; }
-  .modal-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .modal-gallery img { height:110px; }
-  .apply-buttons-group { gap:10px;padding:20px; }
-  .btn { width:100%; }
-  .modern-form .form-row { grid-template-columns:1fr;gap:0;margin-bottom:0; }
-  .modern-form .form-group { margin-bottom:18px; }
-  .tutorials-header { margin-bottom:28px; }
-  .tutorial-card { min-height:150px; }
-}
-@media (max-width:420px) {
-  main { width:calc(100% - 24px);padding-top:104px; }
-  header { padding:7px 12px; }
-  .logo img { width:82px;height:52px; }
-  .jido-contact-icon { width:31px;height:31px; }
-  .menu-toggle { padding:8px; }
-  .menu-toggle .bar { width:24px; }
-  .section-box { padding:22px 17px; }
-  .slider-container { height:250px;min-height:250px; }
-  .member-img-container { height:225px; }
-  .exec-list { grid-template-columns:1fr 1fr; }
-  .exec-list li { font-size:.78rem;padding:13px 8px; }
-  .mach-one-banner { padding:12px 14px;margin:0; }
-  .red-white-text { font-size:1.08rem; }
-}
-@media (prefers-reduced-motion:reduce) {
-  html { scroll-behavior:auto; }
-  *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
-}
 
 /* Royal industrial-luxury layer */
 :root{--royal-ink:#090b0e;--royal-panel:#11151a;--royal-line:rgba(219,183,117,.2);--royal-gold:#d8b77a;--royal-champagne:#f2dfb4;--royal-muted:#a6a39d}
@@ -1796,401 +1688,209 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
 }
 @media(prefers-reduced-motion:reduce){.royal-page .auth-site-header .nav-links{transition:none!important}}
 
-
 /* ==========================================================
-   JIDO PUBLIC SITE — consolidated mobile layout safeguards
-   Applies to public pages only; account pages keep their own
-   responsive system. CSS-only: no form/auth behavior changes.
+   JIDO RESPONSIVE SYSTEM — single public-site implementation
+   Desktop styling remains unchanged. Mobile navigation is
+   controlled by script.js and this one set of breakpoints.
    ========================================================== */
-@media (max-width: 768px) {
-  body:not(.royal-page):not(.admin-page) {
-    min-width: 320px;
-    overflow-x: clip;
+@media (max-width: 900px) {
+  body:not(.royal-page):not(.admin-page) main {
+    width: min(100% - 40px, 760px);
+    padding-top: 126px;
   }
   body:not(.royal-page):not(.admin-page) header {
-    min-height: 72px;
-    height: 72px;
-    padding: 7px 16px;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
+    padding-left: 20px;
+    padding-right: 20px;
   }
-  body:not(.royal-page):not(.admin-page) .logo {
-    flex: 0 1 auto;
-    min-width: 0;
-    line-height: 0;
+  body:not(.royal-page):not(.admin-page) .nav-links { gap: 14px; }
+  body:not(.royal-page):not(.admin-page) .nav-links li a {
+    font-size: .68rem;
+    letter-spacing: .9px;
   }
-  body:not(.royal-page):not(.admin-page) .logo img {
-    display: block;
-    width: 94px;
-    height: 58px;
-    max-width: 100%;
-    object-fit: contain;
+  body:not(.royal-page):not(.admin-page) .logo img { width: 96px; height: 58px; }
+}
+@media (max-width: 768px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  body:not(.royal-page):not(.admin-page) { min-width: 320px; }
+  body:not(.royal-page):not(.admin-page) header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1500;
+    display: flex; width: 100%; min-height: 72px; height: 72px;
+    padding: 7px 16px; align-items: center; justify-content: space-between;
+    gap: 12px; box-sizing: border-box; background: rgba(8,12,15,.96);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  }
+  body:not(.royal-page):not(.admin-page) header .logo {
+    display: flex; flex: 0 1 auto; align-items: center; min-width: 0; line-height: 0;
+  }
+  body:not(.royal-page):not(.admin-page) header .logo img {
+    display: block; width: 94px; height: 58px; max-width: 100%; object-fit: contain;
   }
   body:not(.royal-page):not(.admin-page) header nav {
-    display: flex;
-    flex: 0 0 auto;
-    min-width: 0;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 9px;
+    display: flex; flex: 0 0 auto; width: auto; min-width: 0;
+    flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; overflow: visible;
   }
-  body:not(.royal-page):not(.admin-page) .menu-toggle {
-    display: flex;
-    order: 1;
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    margin: 0;
-    padding: 10px;
-    border: 1px solid rgba(216,183,122,.38);
-    border-radius: 11px;
-    background: rgba(18,22,25,.96);
-    position: relative;
-    z-index: 1202;
-    touch-action: manipulation;
+  body:not(.royal-page):not(.admin-page) header .menu-toggle {
+    display: flex !important; order: 1; position: relative; z-index: 1502;
+    flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; margin: 0; padding: 10px;
+    align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+    border: 1px solid rgba(216,183,122,.42); border-radius: 11px; background: #151a1e;
+    cursor: pointer; pointer-events: auto; touch-action: manipulation;
   }
-  body:not(.royal-page):not(.admin-page) .menu-toggle .bar {
-    display: block;
-    width: 20px;
-    height: 2px;
-    margin: 0;
-    transform-origin: center;
+  body:not(.royal-page):not(.admin-page) header .menu-toggle .bar {
+    display: block; width: 20px; height: 2px; margin: 0; border-radius: 2px;
+    transform-origin: center; transition: transform .22s ease, opacity .18s ease;
   }
-  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
+  body:not(.royal-page):not(.admin-page) header .menu-toggle.active .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  body:not(.royal-page):not(.admin-page) header .menu-toggle.active .bar:nth-child(2) { opacity: 0; }
+  body:not(.royal-page):not(.admin-page) header .menu-toggle.active .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  body:not(.royal-page):not(.admin-page) header .jido-contact-row {
+    order: 2; display: flex; flex: 0 0 auto; align-items: center; gap: 6px; margin: 0;
   }
-  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(2) {
-    opacity: 0;
+  body:not(.royal-page):not(.admin-page) header .jido-contact-icon {
+    display: inline-flex; width: 34px; height: 34px; min-width: 34px;
+    align-items: center; justify-content: center; border-radius: 9px;
   }
-  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+  body:not(.royal-page):not(.admin-page) header .jido-contact-icon svg { width: 17px; height: 17px; }
+  body:not(.royal-page):not(.admin-page) header .nav-links {
+    order: 3; position: fixed !important; top: 0 !important; right: 0 !important;
+    bottom: 0 !important; left: auto !important; z-index: 1501; display: flex !important;
+    width: min(86vw,360px); height: 100vh; height: 100dvh; min-height: 0;
+    margin: 0; padding: max(96px,calc(72px + 24px)) 25px max(28px,env(safe-area-inset-bottom));
+    box-sizing: border-box; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; list-style: none;
+    background: linear-gradient(155deg,#1a2024 0%,#101519 58%,#090c0f 100%);
+    border-left: 1px solid rgba(216,183,122,.27); box-shadow: -26px 0 70px rgba(0,0,0,.58);
+    transform: translate3d(105%,0,0); visibility: hidden; pointer-events: none;
+    transition: transform .28s cubic-bezier(.22,.75,.25,1),visibility .28s ease;
   }
-  body:not(.royal-page):not(.admin-page) .jido-contact-row {
-    order: 2;
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
+  body:not(.royal-page):not(.admin-page) header .nav-links.active {
+    transform: translate3d(0,0,0); visibility: visible; pointer-events: auto;
   }
-  body:not(.royal-page):not(.admin-page) .jido-contact-icon {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    border-radius: 9px;
+  body:not(.royal-page):not(.admin-page) header .nav-links > li {
+    display: block; flex: 0 0 auto; width: 100%; margin: 0; padding: 0;
+    border-bottom: 1px solid rgba(255,255,255,.08); white-space: normal;
   }
-  body:not(.royal-page):not(.admin-page) .nav-links {
-    position: fixed;
-    inset: 0 0 0 auto;
-    z-index: 1201;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
-    width: min(86vw, 360px);
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    margin: 0;
-    padding: max(96px, calc(72px + 24px)) 25px max(28px, env(safe-area-inset-bottom));
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    background: linear-gradient(155deg, #1a2024 0%, #101519 58%, #090c0f 100%);
-    border-left: 1px solid rgba(216,183,122,.27);
-    box-shadow: -26px 0 70px rgba(0,0,0,.58);
-    transform: translate3d(105%,0,0);
-    visibility: hidden;
-    pointer-events: none;
-    transition: transform .28s cubic-bezier(.22,.75,.25,1), visibility .28s ease;
+  body:not(.royal-page):not(.admin-page) header .nav-links > li > a {
+    display: flex; width: 100%; min-height: 56px; padding: 13px 2px;
+    box-sizing: border-box; align-items: center; color: #eee8dc;
+    font-size: .84rem; line-height: 1.4; letter-spacing: .12em; white-space: normal;
   }
-  body:not(.royal-page):not(.admin-page) .nav-links.active {
-    transform: translate3d(0,0,0);
-    visibility: visible;
-    pointer-events: auto;
+  body:not(.royal-page):not(.admin-page) header .nav-links > li > a:hover,
+  body:not(.royal-page):not(.admin-page) header .nav-links > li > a.active { color: #e5c486; }
+  body:not(.royal-page):not(.admin-page) header .nav-links > li > a::after { display: none; }
+  body:not(.royal-page):not(.admin-page) .mobile-nav-backdrop[hidden] { display: none !important; }
+  body:not(.royal-page):not(.admin-page) .mobile-nav-backdrop:not([hidden]) {
+    display: block; position: fixed; inset: 0; z-index: 1400; width: 100%; height: 100%;
+    margin: 0; padding: 0; border: 0; background: rgba(0,0,0,.68);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   }
-  body:not(.royal-page):not(.admin-page) .nav-links li {
-    display: block;
-    flex: 0 0 auto;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-  }
-  body:not(.royal-page):not(.admin-page) .nav-links li a {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 56px;
-    padding: 13px 2px;
-    color: #eee8dc;
-    font-size: .84rem;
-    line-height: 1.35;
-    letter-spacing: .12em;
-    white-space: normal;
-  }
-  body:not(.royal-page):not(.admin-page) .nav-links li a::after { display: none; }
+  html.mobile-menu-open, body.mobile-menu-open { overflow: hidden !important; overscroll-behavior: none; }
   body:not(.royal-page):not(.admin-page) main {
-    width: min(100% - 32px, 720px);
-    max-width: 720px;
-    padding: 104px 0 42px;
-    margin: 0 auto;
+    width: min(100% - 32px,720px); max-width: 720px; margin: 0 auto;
+    padding: 104px 0 42px; box-sizing: border-box;
   }
   body:not(.royal-page):not(.admin-page) .section-box {
-    min-width: 0;
-    padding: clamp(20px, 4.5vw, 28px);
-    margin-bottom: 20px;
-    border-radius: 15px;
+    padding: 25px 21px; margin-bottom: 20px; border-radius: 15px;
   }
   body:not(.royal-page):not(.admin-page) h1,
   body:not(.royal-page):not(.admin-page) h2,
   body:not(.royal-page):not(.admin-page) h3,
-  body:not(.royal-page):not(.admin-page) p {
-    overflow-wrap: anywhere;
-  }
-  body:not(.royal-page):not(.admin-page) h2 {
-    font-size: clamp(1.65rem, 6.6vw, 2.15rem);
-    line-height: 1.12;
-  }
-  body:not(.royal-page):not(.admin-page) .home-hero {
-    width: 100%;
-    margin: 12px auto 28px;
-    padding: 0;
-  }
+  body:not(.royal-page):not(.admin-page) p { overflow-wrap: anywhere; }
+  body:not(.royal-page):not(.admin-page) h2 { font-size: clamp(1.7rem,6.8vw,2.3rem); line-height: 1.12; }
+  body:not(.royal-page):not(.admin-page) .home-hero { margin: 18px auto 34px; }
   body:not(.royal-page):not(.admin-page) .slider-container {
-    width: 100%;
-    height: clamp(230px, 62vw, 340px);
-    min-height: 230px;
-    border-radius: 13px;
+    width: 100%; height: clamp(260px,62vw,420px); min-height: 260px; border-radius: 13px;
   }
-  body:not(.royal-page):not(.admin-page) .slide-content {
-    width: 100%;
-    padding: 0 16px 42px;
-  }
-  body:not(.royal-page):not(.admin-page) .slide-content h3 {
-    font-size: clamp(1.2rem, 5.7vw, 1.8rem);
-    line-height: 1.15;
-    letter-spacing: .01em;
-    overflow-wrap: anywhere;
-  }
+  body:not(.royal-page):not(.admin-page) .slide-content { padding: 0 18px 40px; }
+  body:not(.royal-page):not(.admin-page) .slide-content h3 { font-size: clamp(1.3rem,5.8vw,2rem); line-height: 1.18; }
+  body:not(.royal-page):not(.admin-page) .slider-controls { bottom: 14px; gap: 9px; }
   body:not(.royal-page):not(.admin-page) .club-info-grid,
   body:not(.royal-page):not(.admin-page) .member-grid,
   body:not(.royal-page):not(.admin-page) .event-grid,
-  body:not(.royal-page):not(.admin-page) .software-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    min-width: 0;
+  body:not(.royal-page):not(.admin-page) .software-grid,
+  body:not(.royal-page):not(.admin-page) .tutorial-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px;
   }
   body:not(.royal-page):not(.admin-page) .member-card,
   body:not(.royal-page):not(.admin-page) .event-card,
   body:not(.royal-page):not(.admin-page) .info-card,
-  body:not(.royal-page):not(.admin-page) .tutorial-card {
-    min-width: 0;
-    width: 100%;
-  }
-  body:not(.royal-page):not(.admin-page) .member-img-container {
-    height: clamp(170px, 34vw, 245px);
-  }
+  body:not(.royal-page):not(.admin-page) .tutorial-card { min-width: 0; }
+  body:not(.royal-page):not(.admin-page) .member-img-container { height: 245px; }
+  body:not(.royal-page):not(.admin-page) .card-img-top { height: 205px; }
   body:not(.royal-page):not(.admin-page) .member-details,
-  body:not(.royal-page):not(.admin-page) .event-card-details {
-    padding: 15px;
-  }
-  body:not(.royal-page):not(.admin-page) .member-details h3,
-  body:not(.royal-page):not(.admin-page) .event-card-details h3,
-  body:not(.royal-page):not(.admin-page) .tutorial-card h3 {
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-  body:not(.royal-page):not(.admin-page) .card-img-top {
-    height: clamp(150px, 32vw, 220px);
-  }
-  body:not(.royal-page):not(.admin-page) .exec-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  body:not(.royal-page):not(.admin-page) .exec-list li {
-    min-width: 0;
-    padding: 12px 9px;
-    font-size: .78rem;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  body:not(.royal-page):not(.admin-page) .tutorials-container {
-    width: 100%;
-    margin: 12px auto;
-    padding: 0;
-  }
-  body:not(.royal-page):not(.admin-page) .tutorials-header {
-    margin-bottom: 24px;
-  }
-  body:not(.royal-page):not(.admin-page) .tutorial-card {
-    min-height: 138px;
-    padding: 22px 14px;
-    gap: 16px;
-  }
-  body:not(.royal-page):not(.admin-page) .tutorial-btn {
-    max-width: 100%;
-    padding: 10px 12px;
-    overflow-wrap: anywhere;
-  }
-  body:not(.royal-page):not(.admin-page) .apply-options-header {
-    margin: 0 0 20px;
-  }
-  body:not(.royal-page):not(.admin-page) .apply-options-header h2 {
-    font-size: clamp(1.8rem, 7vw, 2.4rem);
-  }
+  body:not(.royal-page):not(.admin-page) .event-card-details { padding: 17px; }
+  body:not(.royal-page):not(.admin-page) .exec-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  body:not(.royal-page):not(.admin-page) .exec-list li { min-width: 0; padding: 13px 12px; overflow-wrap: anywhere; }
+  body:not(.royal-page):not(.admin-page) .tutorials-container { width: 100%; min-width: 0; }
+  body:not(.royal-page):not(.admin-page) .tutorial-card { min-height: 0; }
+  body:not(.royal-page):not(.admin-page) .apply-options-header { margin-bottom: 28px; }
+  body:not(.royal-page):not(.admin-page) .apply-options-header h2 { font-size: clamp(1.8rem,7vw,2.4rem); }
   body:not(.royal-page):not(.admin-page) .apply-buttons-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 20px;
-    margin: 18px auto 26px;
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; padding: 0;
   }
-  body:not(.royal-page):not(.admin-page) .apply-buttons-group .btn {
-    width: 100%;
-    min-height: 48px;
-    margin: 0;
-    padding: 13px 16px;
-    white-space: normal;
-  }
-  body:not(.royal-page):not(.admin-page) .form-box {
-    width: 100%;
-    max-width: 100%;
-    padding: 20px 16px;
-  }
+  body:not(.royal-page):not(.admin-page) .apply-buttons-group .btn,
+  body:not(.royal-page):not(.admin-page) .form-box .btn { width: 100%; min-height: 48px; margin: 0; }
+  body:not(.royal-page):not(.admin-page) .form-box { width: 100%; max-width: 100%; min-width: 0; }
   body:not(.royal-page):not(.admin-page) .modern-form,
-  body:not(.royal-page):not(.admin-page) .modern-form .form-row,
-  body:not(.royal-page):not(.admin-page) .modern-form .form-group {
-    width: 100%;
-    min-width: 0;
-  }
   body:not(.royal-page):not(.admin-page) .modern-form .form-row {
-    grid-template-columns: minmax(0,1fr);
-    gap: 0;
-    margin-bottom: 0;
+    display: grid; grid-template-columns: minmax(0,1fr); gap: 0; width: 100%; min-width: 0;
   }
-  body:not(.royal-page):not(.admin-page) .modern-form .form-group {
-    margin-bottom: 16px;
-  }
+  body:not(.royal-page):not(.admin-page) .modern-form .form-group { width: 100%; min-width: 0; margin-bottom: 17px; }
   body:not(.royal-page):not(.admin-page) .modern-form .input-control,
   body:not(.royal-page):not(.admin-page) .modern-form input,
   body:not(.royal-page):not(.admin-page) .modern-form select,
   body:not(.royal-page):not(.admin-page) .modern-form textarea {
-    display: block;
-    width: 100% !important;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 48px;
-    box-sizing: border-box;
-    font-size: 16px;
+    display: block; width: 100% !important; max-width: 100%; min-width: 0;
+    min-height: 49px; box-sizing: border-box; font-size: 16px;
   }
   body:not(.royal-page):not(.admin-page) .modal-content {
-    width: calc(100% - 24px);
-    max-width: 640px;
-    max-height: 88dvh;
-    padding: 54px 18px 20px;
-    border-radius: 16px;
+    width: calc(100% - 24px); max-height: 88dvh; padding: 54px 19px 22px;
   }
-  body:not(.royal-page):not(.admin-page) .modal-gallery {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 9px;
-  }
-  body:not(.royal-page):not(.admin-page) .modal-gallery img {
-    height: clamp(90px, 26vw, 140px);
-  }
-  body:not(.royal-page):not(.admin-page) .lightbox img {
-    max-width: 94vw;
-    max-height: 78dvh;
-    object-fit: contain;
-  }
-  body:not(.royal-page):not(.admin-page) footer {
-    padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
-  }
+  body:not(.royal-page):not(.admin-page) #modalDesc { min-width: 0; padding-right: 4px; }
+  body:not(.royal-page):not(.admin-page) .modal-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body:not(.royal-page):not(.admin-page) .modal-gallery img { height: 110px; }
+  body:not(.royal-page):not(.admin-page) .lightbox img { max-width: 94%; max-height: 78dvh; object-fit: contain; }
+  body:not(.royal-page):not(.admin-page) footer { padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 540px) {
-  body:not(.royal-page):not(.admin-page) header {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-  body:not(.royal-page):not(.admin-page) .logo img {
-    width: 82px;
-    height: 54px;
-  }
+  body:not(.royal-page):not(.admin-page) header { padding-left: 12px; padding-right: 12px; }
+  body:not(.royal-page):not(.admin-page) header .logo img { width: 82px; height: 54px; }
   body:not(.royal-page):not(.admin-page) header nav { gap: 6px; }
-  body:not(.royal-page):not(.admin-page) .jido-contact-row { gap: 5px; }
-  body:not(.royal-page):not(.admin-page) .jido-contact-icon {
-    width: 31px;
-    height: 31px;
-    min-width: 31px;
-  }
-  body:not(.royal-page):not(.admin-page) main {
-    width: calc(100% - 24px);
-    padding-top: 96px;
-    padding-bottom: 32px;
-  }
-  body:not(.royal-page):not(.admin-page) .section-box {
-    padding: 20px 16px;
-    border-radius: 13px;
-  }
+  body:not(.royal-page):not(.admin-page) header .jido-contact-row { gap: 5px; }
+  body:not(.royal-page):not(.admin-page) header .jido-contact-icon { width: 31px; height: 31px; min-width: 31px; }
+  body:not(.royal-page):not(.admin-page) main { width: calc(100% - 24px); padding-top: 96px; padding-bottom: 32px; }
+  body:not(.royal-page):not(.admin-page) .section-box { padding: 20px 16px; border-radius: 13px; }
   body:not(.royal-page):not(.admin-page) .club-info-grid,
   body:not(.royal-page):not(.admin-page) .member-grid,
   body:not(.royal-page):not(.admin-page) .event-grid,
-  body:not(.royal-page):not(.admin-page) .software-grid {
-    grid-template-columns: minmax(0,1fr);
-    gap: 14px;
-  }
-  body:not(.royal-page):not(.admin-page) .member-img-container {
-    height: clamp(205px, 68vw, 290px);
-  }
-  body:not(.royal-page):not(.admin-page) .card-img-top {
-    height: clamp(185px, 62vw, 270px);
-  }
-  body:not(.royal-page):not(.admin-page) .member-details,
-  body:not(.royal-page):not(.admin-page) .event-card-details {
-    padding: 17px;
-  }
-  body:not(.royal-page):not(.admin-page) .exec-list {
-    grid-template-columns: minmax(0,1fr);
-  }
-  body:not(.royal-page):not(.admin-page) .exec-list li {
-    padding: 13px 15px;
-    font-size: .86rem;
-  }
-  body:not(.royal-page):not(.admin-page) .slide-content h3 {
-    font-size: clamp(1.12rem, 5.8vw, 1.55rem);
-  }
-  body:not(.royal-page):not(.admin-page) .red-white-text {
-    font-size: clamp(1.1rem, 6vw, 1.55rem);
-    line-height: 1.2;
-  }
-  body:not(.royal-page):not(.admin-page) .mach-one-banner {
-    max-width: calc(100% - 12px);
-    padding: 12px 14px;
-  }
-  body:not(.royal-page):not(.admin-page) .modal-close {
-    top: 8px;
-    right: 8px;
-  }
-  body:not(.royal-page):not(.admin-page) .lightbox-close {
-    top: 10px;
-    right: 16px;
-  }
+  body:not(.royal-page):not(.admin-page) .software-grid,
+  body:not(.royal-page):not(.admin-page) .tutorial-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  body:not(.royal-page):not(.admin-page) .member-img-container { height: clamp(205px,68vw,290px); }
+  body:not(.royal-page):not(.admin-page) .card-img-top { height: clamp(185px,62vw,270px); }
+  body:not(.royal-page):not(.admin-page) .exec-list { grid-template-columns: minmax(0,1fr); }
+  body:not(.royal-page):not(.admin-page) .slide-content h3 { font-size: clamp(1.12rem,5.8vw,1.55rem); }
+  body:not(.royal-page):not(.admin-page) .red-white-text { font-size: clamp(1.1rem,6vw,1.55rem); line-height: 1.2; }
+  body:not(.royal-page):not(.admin-page) .mach-one-banner { max-width: calc(100% - 12px); padding: 12px 14px; }
+  body:not(.royal-page):not(.admin-page) .modal-close { top: 8px; right: 8px; }
+  body:not(.royal-page):not(.admin-page) .lightbox-close { top: 10px; right: 16px; }
 }
-@media (max-width: 360px) {
-  body:not(.royal-page):not(.admin-page) header { padding-left: 9px; padding-right: 9px; }
-  body:not(.royal-page):not(.admin-page) .logo img { width: 74px; }
-  body:not(.royal-page):not(.admin-page) .jido-contact-icon { width: 29px; height: 29px; min-width: 29px; }
-  body:not(.royal-page):not(.admin-page) .menu-toggle { width: 41px; height: 41px; min-width: 41px; flex-basis: 41px; }
+@media (max-width: 380px) {
+  body:not(.royal-page):not(.admin-page) header { padding-left: 10px; padding-right: 10px; }
+  body:not(.royal-page):not(.admin-page) header .logo img { width: 76px; height: 50px; }
+  body:not(.royal-page):not(.admin-page) header .menu-toggle {
+    flex-basis: 42px; width: 42px; min-width: 42px; height: 42px;
+  }
+  body:not(.royal-page):not(.admin-page) header .jido-contact-icon {
+    width: 29px; height: 29px; min-width: 29px;
+  }
+  body:not(.royal-page):not(.admin-page) header .nav-links {
+    width: min(88vw,340px); padding-left: 21px; padding-right: 21px;
+  }
   body:not(.royal-page):not(.admin-page) main { width: calc(100% - 20px); }
+  body:not(.royal-page):not(.admin-page) .section-box { padding: 19px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(.royal-page):not(.admin-page) .nav-links { transition: none !important; }
+  body:not(.royal-page):not(.admin-page) header .nav-links,
+  body:not(.royal-page):not(.admin-page) header .menu-toggle .bar { transition: none !important; }
 }
