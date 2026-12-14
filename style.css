@@ -1117,13 +1117,6 @@ body:not(.admin-page)::before{
   mask-image:linear-gradient(180deg,#000 0%,transparent 78%);
   animation:jido-grid-drift 28s linear infinite;
 }
-body:not(.admin-page)::after{
-  content:"JIDO  /  AUTOMATION SYSTEMS     •     PLC  //  ROBOTICS  //  CONTROL     •     01—26";
-  position:fixed;right:18px;bottom:14px;z-index:2;pointer-events:none;
-  color:rgba(224,192,137,.34);font:600 9px/1.4 'Montserrat',sans-serif;
-  letter-spacing:.2em;white-space:nowrap;
-  animation:jido-status-pulse 5s ease-in-out infinite;
-}
 body:not(.admin-page)>header,body:not(.admin-page)>main,body:not(.admin-page)>footer,
 body:not(.admin-page)>.auth-shell,body:not(.admin-page)>.auth-site-footer{position:relative;z-index:1}
 body:not(.admin-page) .section-box,body:not(.admin-page) .info-card,
@@ -1150,7 +1143,6 @@ body:not(.admin-page) .logo img{transition:filter .35s ease,transform .35s ease}
 body:not(.admin-page) .logo img:hover{transform:scale(1.045);filter:drop-shadow(0 0 18px rgba(215,183,125,.38))}
 @keyframes jido-grid-drift{from{background-position:0 0,0 0}to{background-position:0 58px,58px 0}}
 @keyframes jido-scanline{0%,65%{left:-120%;opacity:0}72%{opacity:.8}88%,100%{left:140%;opacity:0}}
-@keyframes jido-status-pulse{0%,100%{opacity:.45}50%{opacity:.9}}
 @media(max-width:900px){
   .logo img{width:118px;height:76px}
   .auth-site-header .logo img{width:118px;height:72px}
@@ -1161,7 +1153,7 @@ body:not(.admin-page) .logo img:hover{transform:scale(1.045);filter:drop-shadow(
   body:not(.admin-page)::after{right:10px;bottom:8px;font-size:7px;letter-spacing:.12em}
 }
 @media(prefers-reduced-motion:reduce){
-  body:not(.admin-page)::before,body:not(.admin-page)::after,
+  body:not(.admin-page)::before,
   body:not(.admin-page) .section-box::after,body:not(.admin-page) .info-card::after,
   body:not(.admin-page) .event-card::after,body:not(.admin-page) .member-card::after,
   body:not(.admin-page) .tutorial-card::after,body:not(.admin-page) .auth-card::after{animation:none}
