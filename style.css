@@ -791,3 +791,27 @@ header nav {
         transform: none;
     }
 }
+
+
+/* JIDO branded entry screen — reuses the exact navbar logo asset */
+#jido-entry-loader {
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 45%,#171b1d 0%,#0b0e11 52%,#080a0c 100%);
+  opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;
+}
+#jido-entry-loader.is-leaving { opacity:0;visibility:hidden;pointer-events:none; }
+#jido-entry-loader .jido-loader-mark {
+  width:min(190px,48vw);height:auto;object-fit:contain;
+  filter:drop-shadow(0 0 1px #e6c878) drop-shadow(0 0 4px rgba(226,190,91,.72)) drop-shadow(0 0 15px rgba(226,190,91,.35));
+  animation:jido-mark-arrive .8s cubic-bezier(.2,.75,.25,1) both,jido-mark-breathe 2.2s ease-in-out .8s infinite alternate;
+}
+#jido-entry-loader .jido-loader-rule {
+  width:54px;height:1px;margin:27px auto 0;background:#d9b85e;
+  box-shadow:0 0 8px rgba(230,200,120,.75);animation:jido-rule-in .8s ease .2s both;
+}
+@keyframes jido-mark-arrive { from{opacity:0;transform:translateY(8px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes jido-mark-breathe { from{filter:drop-shadow(0 0 1px #e6c878) drop-shadow(0 0 4px rgba(226,190,91,.55))} to{filter:drop-shadow(0 0 1px #f5df9c) drop-shadow(0 0 8px rgba(226,190,91,.9)) drop-shadow(0 0 19px rgba(226,190,91,.45))} }
+@keyframes jido-rule-in { from{opacity:0;transform:scaleX(.2)} to{opacity:1;transform:scaleX(1)} }
+@media(prefers-reduced-motion:reduce) {
+ #jido-entry-loader *,#jido-entry-loader *::before {animation:none!important;transition:none!important}
+}
