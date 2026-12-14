@@ -13,16 +13,24 @@
 <header class="auth-site-header">
   <a class="logo" href="index.html" aria-label="JIDO home"><img src="jidologo.png" alt="JIDO Logo"></a>
   <nav aria-label="Main navigation">
-    <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li><li><a href="members.html">Members</a></li><li><a href="events.html">Events</a></li><li><a href="tutorials.html">Tutorials</a></li><li><a href="apply.html">Apply</a></li><li><a href="auth.html" class="active" data-jido-account>Student Access</a></li>
+    <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="account-navigation">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+    <ul class="nav-links" id="account-navigation">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="members.html">Members</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="tutorials.html">Tutorials</a></li>
+      <li><a href="apply.html">Apply</a></li>
+      <li><a href="auth.html" class="active" data-jido-account>Student Access</a></li>
+      <li class="nav-socials">
+        <a class="jido-contact-icon jido-email" href="mailto:jido@blr.amrita.edu" aria-label="Email JIDO" title="Email JIDO"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+        <a class="jido-contact-icon jido-instagram" href="https://www.instagram.com/jido_ase/" target="_blank" rel="noopener noreferrer" aria-label="JIDO on Instagram" title="JIDO on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"/></svg></a>
+      </li>
     </ul>
-    <div class="jido-contact-row">
-      <a class="jido-contact-icon jido-email" href="mailto:jido@blr.amrita.edu" aria-label="Email JIDO" title="Email JIDO"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
-      <a class="jido-contact-icon jido-instagram" href="https://www.instagram.com/jido_ase/" target="_blank" rel="noopener noreferrer" aria-label="JIDO on Instagram" title="JIDO on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"/></svg></a>
-    </div>
   </nav>
 </header>
+<button class="mobile-nav-backdrop" id="mobile-nav-backdrop" type="button" aria-label="Close navigation" tabindex="-1" hidden></button>
 <main class="auth-shell">
 <aside class="auth-showcase" aria-label="JIDO member access introduction">
   <div class="showcase-topline"><span class="showcase-live-dot"></span> JIDO / MEMBER SYSTEM</div>
@@ -61,6 +69,7 @@
 (() => {
 'use strict';
 const SB_URL='https://uinvowtypvcscnbmpfct.supabase.co';
+const APP_ORIGIN='https://jido-industrialautomation.vercel.app';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
 const $=id=>document.getElementById(id);
 const form=$('authForm'), message=$('authMessage'), submit=$('authSubmit');
@@ -102,7 +111,7 @@ async function getClient(){
       catch(first){await loadScript('https://unpkg.com/@supabase/supabase-js@2');}
     }
     if(!window.supabase?.createClient)throw new Error('The secure sign-in library did not load. Check your internet connection and refresh.');
-    client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
     return client;
   })();
   return libraryPromise;
@@ -120,10 +129,25 @@ document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEv
 }));
 $('loginTab').addEventListener('click',()=>setMode('login'));
 $('signupTab').addEventListener('click',()=>setMode('signup'));
-const menu=$('mobile-menu'),nav=document.querySelector('.auth-site-header .nav-links');
-if(menu&&nav){
-  menu.addEventListener('click',()=>{const open=nav.classList.toggle('active');menu.classList.toggle('active',open);menu.setAttribute('aria-expanded',String(open));});
-  nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('active');menu.classList.remove('active');menu.setAttribute('aria-expanded','false');}});
+const menu=$('mobile-menu'),nav=$('account-navigation'),backdrop=$('mobile-nav-backdrop');
+function setMenuOpen(open,restoreFocus=false){
+  if(!menu||!nav||!backdrop)return;
+  menu.classList.toggle('active',open);
+  nav.classList.toggle('active',open);
+  backdrop.hidden=!open;
+  document.documentElement.classList.toggle('mobile-nav-open',open);
+  document.body.classList.toggle('mobile-nav-open',open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+  if(open){const firstLink=nav.querySelector('a');if(firstLink)firstLink.focus({preventScroll:true});}
+  else if(restoreFocus)menu.focus({preventScroll:true});
+}
+if(menu&&nav&&backdrop){
+  menu.addEventListener('click',()=>setMenuOpen(menu.getAttribute('aria-expanded')!=='true'));
+  backdrop.addEventListener('click',()=>setMenuOpen(false,true));
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenuOpen(false,false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true')setMenuOpen(false,true);});
+  window.addEventListener('resize',()=>{if(window.innerWidth>980&&menu.getAttribute('aria-expanded')==='true')setMenuOpen(false,false);});
 }
 form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -142,7 +166,7 @@ form.addEventListener('submit',async event=>{
     const sb=await getClient();
     if(mode==='signup'){
       const full_name=$('fullName').value.trim(), phone=normalizedPhone($('phone').value.trim());
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+'/auth.html?confirmed=1'}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:APP_ORIGIN+'/auth.html?confirmed=1'}});
       if(error)throw error;
       if(data.session){
         setMessage('Your account is ready. Opening your profile…','success');
@@ -184,7 +208,7 @@ $('forgotPassword').addEventListener('click',async()=>{
   $('forgotPassword').disabled=true;
   try{
     const sb=await getClient();
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:APP_ORIGIN+'/auth.html?mode=recovery'});
     if(error)throw error;
     setMessage('Password reset link sent. Check your Amrita inbox.','success');
   }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset link.','error');}
