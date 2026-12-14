@@ -38,6 +38,53 @@ function initializeJidoLoader() {
     }
 }
 
+function initializeAccountLink() {
+    const nav = document.querySelector('.nav-links');
+    if (!nav || nav.querySelector('[data-jido-account]')) return;
+    const item = document.createElement('li');
+    item.innerHTML = '<a href="auth.html" data-jido-account>Student Access ↗</a>';
+    nav.appendChild(item);
+}
+
+const JIDO_SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
+const JIDO_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+async function fetchPublishedCmsEvents() {
+    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published&published=eq.true&order=event_date.desc&limit=12', {
+        headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
+    });
+    if (!response.ok) throw new Error('Could not load published JIDO events.');
+    return response.json();
+}
+function cmsAsset(path) {
+    return JIDO_SUPABASE_URL + '/storage/v1/object/public/jido-event-assets/' + String(path || '').split('/').map(encodeURIComponent).join('/');
+}
+async function loadCmsEventsPage() {
+    const grid = document.querySelector('.event-grid');
+    if (!grid) return;
+    try {
+        const items = await fetchPublishedCmsEvents();
+        items.forEach(event => {
+            const card = document.createElement('div');
+            card.className = 'event-card cms-event-card';
+            const images = [event.poster_path, ...(event.gallery_paths || [])].filter(Boolean);
+            card.dataset.images = images.map(cmsAsset).join(',');
+            const title = document.createElement('span');
+            title.className = 'hidden-title'; title.style.display = 'none'; title.textContent = event.title;
+            const desc = document.createElement('div');
+            desc.className = 'hidden-desc'; desc.style.display = 'none';
+            const p = document.createElement('p'); p.textContent = event.description || event.summary || 'More details coming soon.';
+            desc.appendChild(p);
+            const img = document.createElement('img');
+            img.className = 'card-img-top'; img.loading = 'lazy'; img.alt = event.title;
+            img.src = event.poster_path ? cmsAsset(event.poster_path) : 'jidologo.png';
+            const details = document.createElement('div'); details.className = 'event-card-details';
+            const h = document.createElement('h3'); h.textContent = event.title;
+            const teaser = document.createElement('p'); teaser.textContent = event.event_date ? new Date(event.event_date).toLocaleDateString() + (event.venue ? ' · ' + event.venue : '') : (event.summary || 'Click for details.');
+            details.append(h, teaser); card.append(title, desc, img, details); grid.prepend(card);
+        });
+    } catch (error) { console.error('CMS events:', error); }
+}
+
 function highlightCurrentPage() {
     const currentPath = window.location.pathname;
     const navLinks = document.querySelectorAll('.nav-links a');
