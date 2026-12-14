@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initializeJidoLoader();
     highlightCurrentPage();
     initializeMobileMenu();
+    initializeAccountLink();
+    if (document.querySelector('.event-grid')) await loadCmsEventsPage();
     initializeModals();
     initializeEventForm();
     
