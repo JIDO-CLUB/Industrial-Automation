@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    initializeJidoLoader();
     highlightCurrentPage();
     initializeMobileMenu();
     initializeAccountLink();
@@ -17,30 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeSlider();
     }
 });
-
-/* Branded entry screen: uses the same jidologo.png shown in the site header. */
-function initializeJidoLoader() {
-    if (document.getElementById('jido-entry-loader')) return;
-    const loader = document.createElement('div');
-    loader.id = 'jido-entry-loader';
-    loader.setAttribute('role', 'status');
-    loader.setAttribute('aria-label', 'Loading JIDO');
-    loader.innerHTML = '<div class="jido-loader-inner"><img class="jido-loader-mark" src="jidologo.png" alt="JIDO"><div class="jido-loader-rule"></div></div>';
-    document.body.appendChild(loader);
-
-    const dismiss = () => {
-        if (!loader.isConnected) return;
-        loader.classList.add('is-leaving');
-        window.setTimeout(() => loader.remove(), 600);
-    };
-    if (document.readyState === 'complete') {
-        window.setTimeout(dismiss, 1550);
-    } else {
-        window.addEventListener('load', () => window.setTimeout(dismiss, 1350), { once: true });
-        // Never trap visitors behind the intro if a remote asset is slow.
-        window.setTimeout(dismiss, 3600);
-    }
-}
 
 function initializeAccountLink() {
     const nav = document.querySelector('.nav-links');
@@ -174,7 +149,7 @@ async function fetchEventsForSlider() {
             const slide = document.createElement('div');
             slide.className = `slide ${index === 0 ? 'active' : ''}`;
             slide.innerHTML = `
-                <img src="${imgSrc}" alt="${title}" class="slide-image">
+                <img src="${imgSrc}" alt="${title}" class="slide-image" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${index === 0 ? 'high' : 'low'}">
                 <div class="slide-overlay"></div>
                 <div class="slide-content">
                     <h3>${title}</h3>
@@ -295,7 +270,13 @@ function initializeSlider() {
         resetAutoSlide();
     }
     
-    function startAutoSlide() { sliderInterval = setInterval(nextSlide, 5000); }
+    function startAutoSlide() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        clearInterval(sliderInterval);
+        sliderInterval = setInterval(() => {
+            if (!document.hidden) nextSlide();
+        }, 6500);
+    }
     function resetAutoSlide() { clearInterval(sliderInterval); startAutoSlide(); }
     
     startAutoSlide();
