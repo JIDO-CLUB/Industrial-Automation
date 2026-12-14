@@ -193,7 +193,7 @@ form.addEventListener('submit',async event=>{
     }
     if(mode==='verify-signup'||mode==='verify-recovery'){
       const token=$('emailOtp').value.trim();
-      if(!/^\\d{6}$/.test(token)){setMessage('Enter the 6-digit code from your email.','error');$('emailOtp').focus();return;}
+      if(!/^\d{6}$/.test(token)){setMessage('Enter the 6-digit code from your email.','error');$('emailOtp').focus();return;}
       const type=mode==='verify-signup'?'email':'recovery';
       const {data,error}=await sb.auth.verifyOtp({email,token,type});
       if(error)throw error;
