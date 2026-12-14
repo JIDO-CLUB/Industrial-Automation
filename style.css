@@ -74,8 +74,6 @@ p { color: var(--text-secondary); margin-bottom: 1rem; }
     margin-bottom: 40px;
     border: 1px solid var(--border-color);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    opacity: 0;
-    animation: fadeInUp 0.8s forwards;
 }
 
 @keyframes fadeInUp {
@@ -793,7 +791,8 @@ header nav {
   --jido-panel:rgba(18,24,28,.82);
   --jido-line:rgba(255,255,255,.075);
 }
-html { scroll-behavior:smooth; scroll-padding-top:110px; }
+html { background-color:#090c0f; color-scheme:dark; scroll-behavior:smooth; scroll-padding-top:110px; }
+body { background-color:#090c0f; }
 body {
   background:
     radial-gradient(ellipse at 82% 4%,rgba(198,145,58,.075),transparent 32rem),
@@ -1015,10 +1014,8 @@ p{color:#b4b0a7}
 .btn-primary{background:linear-gradient(115deg,#8f653b,#d6b77d 48%,#f0ddb4);color:#17120b;box-shadow:0 10px 28px #b88c4a24}
 .btn-primary:hover{box-shadow:0 14px 34px #b88c4a3b}
 footer{border-top:1px solid #d7b77d20;background:linear-gradient(90deg,#090b0e,#171614,#090b0e)}
-[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.8,.2,1)}
-[data-reveal].is-visible{opacity:1;transform:translateY(0)}
 @media(max-width:768px){.slider-container{border-radius:14px}.section-box{background:linear-gradient(145deg,#1a1c1e,#111316)}}
-@media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}.slide.active .slide-image{transform:none}}
+@media(prefers-reduced-motion:reduce){.slide.active .slide-image{transform:none}}
 
 .forgot-password{justify-self:end;background:none;border:0;color:#c9a66a;font-size:.72rem;cursor:pointer;margin:-4px 0 8px}.forgot-password:hover{text-decoration:underline}
 
