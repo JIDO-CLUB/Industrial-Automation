@@ -58,6 +58,7 @@
     <div class="auth-field"><label for="password" id="passwordLabel">Password</label><div class="password-control"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button></div></div>
     <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"><button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show confirm password">Show</button></div></div>
     <div class="auth-field" id="otpField" hidden><label for="emailOtp">6-digit email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code"></div>
+    <p class="otp-delivery-note" id="otpDeliveryNote" hidden><strong>Didn’t receive your code?</strong> Check your email Inbox and also your <strong>Junk / Spam</strong> folder. Automated verification emails can sometimes be filtered there.</p>
     <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
     <button id="resendOtp" class="forgot-password" type="button" hidden>Resend code</button>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite">Connecting to secure account service…</div>
@@ -92,7 +93,7 @@ function setMode(next){
   $('signupTab').setAttribute('aria-pressed',String(signup));
   $('authTabs').hidden=recovery||verifying;
   $('nameField').hidden=!signup; $('phoneField').hidden=!signup; $('confirmField').hidden=!(signup||recovery);
-  $('otpField').hidden=!otpStep;
+  $('otpField').hidden=!otpStep; $('otpDeliveryNote').hidden=!otpStep;
   $('password').closest('.auth-field').hidden=otpStep;
   $('fullName').required=signup; $('phone').required=signup; $('confirmPassword').required=signup||recovery;
   $('password').required=!otpStep; $('emailOtp').required=otpStep;
@@ -190,7 +191,7 @@ form.addEventListener('submit',async event=>{
         setMessage('An account already exists with this email. Use Forgot password to recover it.','error');
       }else{
         setMode('verify-signup');$('email').value=email;
-        setMessage('Account created. Enter the 6-digit code sent to your Amrita email to activate it.','success');
+        setMessage('We sent a 6-digit code to your student email. Check your Inbox and Junk / Spam folder for the OTP.','success');
       }
       return;
     }
@@ -228,7 +229,7 @@ form.addEventListener('submit',async event=>{
     console.error('JIDO authentication:',error);
     let msg=error?.message||'Authentication could not be completed.';
     if(mode==='login'&&error?.code==='invalid_credentials'){
-      msg='Email or password was not accepted. If you just created this account or never set a working password, choose “Forgot password?” to receive a secure password-reset link.';
+      msg='Email or password was not accepted. If you just created this account or never set a working password, choose “Forgot password?” to receive a secure six-digit reset code. Check your Inbox and Junk / Spam folder.';
     }
     setMessage(msg,'error');
   }finally{setBusy(false);}
@@ -245,7 +246,7 @@ $('resendOtp').addEventListener('click',async()=>{
       const {error}=await sb.auth.resetPasswordForEmail(email);
       if(error)throw error;
     }
-    setMessage('A new code has been requested. Check your inbox and spam folder.','success');
+    setMessage('A new code has been requested. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){setMessage(error.message||'Could not resend the code.','error');}
   finally{$('resendOtp').disabled=false;}
 });
@@ -258,7 +259,7 @@ $('forgotPassword').addEventListener('click',async()=>{
     const {error}=await sb.auth.resetPasswordForEmail(email);
     if(error)throw error;
     setMode('verify-recovery');$('email').value=email;
-    setMessage('If this email belongs to a JIDO account, a six-digit password-reset code has been sent. Check your inbox and spam folder.','success');
+    setMessage('If this email belongs to a JIDO account, a six-digit reset code has been sent. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset code.','error');}
   finally{$('forgotPassword').disabled=false;}
 });
