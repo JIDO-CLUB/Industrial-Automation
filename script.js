@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
+    initializeJidoLoader();
     highlightCurrentPage();
     initializeMobileMenu();
     initializeModals();
@@ -11,6 +12,31 @@ document.addEventListener('DOMContentLoaded', async () => {
         initializeSlider(); // Run normally on other pages
     }
 });
+
+
+/* Branded entry screen: uses the same jidologo.png shown in the site header. */
+function initializeJidoLoader() {
+    if (document.getElementById('jido-entry-loader')) return;
+    const loader = document.createElement('div');
+    loader.id = 'jido-entry-loader';
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-label', 'Loading JIDO');
+    loader.innerHTML = '<div class="jido-loader-inner"><img class="jido-loader-mark" src="jidologo.png" alt="JIDO"><div class="jido-loader-rule"></div></div>';
+    document.body.appendChild(loader);
+
+    const dismiss = () => {
+        if (!loader.isConnected) return;
+        loader.classList.add('is-leaving');
+        window.setTimeout(() => loader.remove(), 600);
+    };
+    if (document.readyState === 'complete') {
+        window.setTimeout(dismiss, 550);
+    } else {
+        window.addEventListener('load', () => window.setTimeout(dismiss, 350), { once: true });
+        // Never trap visitors behind the intro if a remote asset is slow.
+        window.setTimeout(dismiss, 2600);
+    }
+}
 
 function highlightCurrentPage() {
     const currentPath = window.location.pathname;
