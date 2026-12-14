@@ -42,6 +42,7 @@ function highlightCurrentPage() {
     const currentPath = window.location.pathname;
     const navLinks = document.querySelectorAll('.nav-links a');
     navLinks.forEach(link => {
+        link.classList.remove('active');
         if (currentPath.endsWith(link.getAttribute('href')) || (currentPath.endsWith('/') && link.getAttribute('href') === 'index.html')) {
             link.classList.add('active');
         }
