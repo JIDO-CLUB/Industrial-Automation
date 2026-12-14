@@ -1795,3 +1795,402 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
  .royal-page .auth-card,.royal-page .jido-profile-card{padding:22px 16px 20px!important}
 }
 @media(prefers-reduced-motion:reduce){.royal-page .auth-site-header .nav-links{transition:none!important}}
+
+
+/* ==========================================================
+   JIDO PUBLIC SITE — consolidated mobile layout safeguards
+   Applies to public pages only; account pages keep their own
+   responsive system. CSS-only: no form/auth behavior changes.
+   ========================================================== */
+@media (max-width: 768px) {
+  body:not(.royal-page):not(.admin-page) {
+    min-width: 320px;
+    overflow-x: clip;
+  }
+  body:not(.royal-page):not(.admin-page) header {
+    min-height: 72px;
+    height: 72px;
+    padding: 7px 16px;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  body:not(.royal-page):not(.admin-page) .logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    line-height: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .logo img {
+    display: block;
+    width: 94px;
+    height: 58px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  body:not(.royal-page):not(.admin-page) header nav {
+    display: flex;
+    flex: 0 0 auto;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+  }
+  body:not(.royal-page):not(.admin-page) .menu-toggle {
+    display: flex;
+    order: 1;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    padding: 10px;
+    border: 1px solid rgba(216,183,122,.38);
+    border-radius: 11px;
+    background: rgba(18,22,25,.96);
+    position: relative;
+    z-index: 1202;
+    touch-action: manipulation;
+  }
+  body:not(.royal-page):not(.admin-page) .menu-toggle .bar {
+    display: block;
+    width: 20px;
+    height: 2px;
+    margin: 0;
+    transform-origin: center;
+  }
+  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(2) {
+    opacity: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .menu-toggle.active .bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  body:not(.royal-page):not(.admin-page) .jido-contact-row {
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .jido-contact-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 9px;
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1201;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    width: min(86vw, 360px);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    margin: 0;
+    padding: max(96px, calc(72px + 24px)) 25px max(28px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(155deg, #1a2024 0%, #101519 58%, #090c0f 100%);
+    border-left: 1px solid rgba(216,183,122,.27);
+    box-shadow: -26px 0 70px rgba(0,0,0,.58);
+    transform: translate3d(105%,0,0);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .28s cubic-bezier(.22,.75,.25,1), visibility .28s ease;
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links.active {
+    transform: translate3d(0,0,0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links li {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links li a {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 13px 2px;
+    color: #eee8dc;
+    font-size: .84rem;
+    line-height: 1.35;
+    letter-spacing: .12em;
+    white-space: normal;
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links li a::after { display: none; }
+  body:not(.royal-page):not(.admin-page) main {
+    width: min(100% - 32px, 720px);
+    max-width: 720px;
+    padding: 104px 0 42px;
+    margin: 0 auto;
+  }
+  body:not(.royal-page):not(.admin-page) .section-box {
+    min-width: 0;
+    padding: clamp(20px, 4.5vw, 28px);
+    margin-bottom: 20px;
+    border-radius: 15px;
+  }
+  body:not(.royal-page):not(.admin-page) h1,
+  body:not(.royal-page):not(.admin-page) h2,
+  body:not(.royal-page):not(.admin-page) h3,
+  body:not(.royal-page):not(.admin-page) p {
+    overflow-wrap: anywhere;
+  }
+  body:not(.royal-page):not(.admin-page) h2 {
+    font-size: clamp(1.65rem, 6.6vw, 2.15rem);
+    line-height: 1.12;
+  }
+  body:not(.royal-page):not(.admin-page) .home-hero {
+    width: 100%;
+    margin: 12px auto 28px;
+    padding: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .slider-container {
+    width: 100%;
+    height: clamp(230px, 62vw, 340px);
+    min-height: 230px;
+    border-radius: 13px;
+  }
+  body:not(.royal-page):not(.admin-page) .slide-content {
+    width: 100%;
+    padding: 0 16px 42px;
+  }
+  body:not(.royal-page):not(.admin-page) .slide-content h3 {
+    font-size: clamp(1.2rem, 5.7vw, 1.8rem);
+    line-height: 1.15;
+    letter-spacing: .01em;
+    overflow-wrap: anywhere;
+  }
+  body:not(.royal-page):not(.admin-page) .club-info-grid,
+  body:not(.royal-page):not(.admin-page) .member-grid,
+  body:not(.royal-page):not(.admin-page) .event-grid,
+  body:not(.royal-page):not(.admin-page) .software-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .member-card,
+  body:not(.royal-page):not(.admin-page) .event-card,
+  body:not(.royal-page):not(.admin-page) .info-card,
+  body:not(.royal-page):not(.admin-page) .tutorial-card {
+    min-width: 0;
+    width: 100%;
+  }
+  body:not(.royal-page):not(.admin-page) .member-img-container {
+    height: clamp(170px, 34vw, 245px);
+  }
+  body:not(.royal-page):not(.admin-page) .member-details,
+  body:not(.royal-page):not(.admin-page) .event-card-details {
+    padding: 15px;
+  }
+  body:not(.royal-page):not(.admin-page) .member-details h3,
+  body:not(.royal-page):not(.admin-page) .event-card-details h3,
+  body:not(.royal-page):not(.admin-page) .tutorial-card h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  body:not(.royal-page):not(.admin-page) .card-img-top {
+    height: clamp(150px, 32vw, 220px);
+  }
+  body:not(.royal-page):not(.admin-page) .exec-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body:not(.royal-page):not(.admin-page) .exec-list li {
+    min-width: 0;
+    padding: 12px 9px;
+    font-size: .78rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  body:not(.royal-page):not(.admin-page) .tutorials-container {
+    width: 100%;
+    margin: 12px auto;
+    padding: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .tutorials-header {
+    margin-bottom: 24px;
+  }
+  body:not(.royal-page):not(.admin-page) .tutorial-card {
+    min-height: 138px;
+    padding: 22px 14px;
+    gap: 16px;
+  }
+  body:not(.royal-page):not(.admin-page) .tutorial-btn {
+    max-width: 100%;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  body:not(.royal-page):not(.admin-page) .apply-options-header {
+    margin: 0 0 20px;
+  }
+  body:not(.royal-page):not(.admin-page) .apply-options-header h2 {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+  }
+  body:not(.royal-page):not(.admin-page) .apply-buttons-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    margin: 18px auto 26px;
+  }
+  body:not(.royal-page):not(.admin-page) .apply-buttons-group .btn {
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 13px 16px;
+    white-space: normal;
+  }
+  body:not(.royal-page):not(.admin-page) .form-box {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 16px;
+  }
+  body:not(.royal-page):not(.admin-page) .modern-form,
+  body:not(.royal-page):not(.admin-page) .modern-form .form-row,
+  body:not(.royal-page):not(.admin-page) .modern-form .form-group {
+    width: 100%;
+    min-width: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .modern-form .form-row {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    margin-bottom: 0;
+  }
+  body:not(.royal-page):not(.admin-page) .modern-form .form-group {
+    margin-bottom: 16px;
+  }
+  body:not(.royal-page):not(.admin-page) .modern-form .input-control,
+  body:not(.royal-page):not(.admin-page) .modern-form input,
+  body:not(.royal-page):not(.admin-page) .modern-form select,
+  body:not(.royal-page):not(.admin-page) .modern-form textarea {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  body:not(.royal-page):not(.admin-page) .modal-content {
+    width: calc(100% - 24px);
+    max-width: 640px;
+    max-height: 88dvh;
+    padding: 54px 18px 20px;
+    border-radius: 16px;
+  }
+  body:not(.royal-page):not(.admin-page) .modal-gallery {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 9px;
+  }
+  body:not(.royal-page):not(.admin-page) .modal-gallery img {
+    height: clamp(90px, 26vw, 140px);
+  }
+  body:not(.royal-page):not(.admin-page) .lightbox img {
+    max-width: 94vw;
+    max-height: 78dvh;
+    object-fit: contain;
+  }
+  body:not(.royal-page):not(.admin-page) footer {
+    padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 540px) {
+  body:not(.royal-page):not(.admin-page) header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  body:not(.royal-page):not(.admin-page) .logo img {
+    width: 82px;
+    height: 54px;
+  }
+  body:not(.royal-page):not(.admin-page) header nav { gap: 6px; }
+  body:not(.royal-page):not(.admin-page) .jido-contact-row { gap: 5px; }
+  body:not(.royal-page):not(.admin-page) .jido-contact-icon {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+  }
+  body:not(.royal-page):not(.admin-page) main {
+    width: calc(100% - 24px);
+    padding-top: 96px;
+    padding-bottom: 32px;
+  }
+  body:not(.royal-page):not(.admin-page) .section-box {
+    padding: 20px 16px;
+    border-radius: 13px;
+  }
+  body:not(.royal-page):not(.admin-page) .club-info-grid,
+  body:not(.royal-page):not(.admin-page) .member-grid,
+  body:not(.royal-page):not(.admin-page) .event-grid,
+  body:not(.royal-page):not(.admin-page) .software-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 14px;
+  }
+  body:not(.royal-page):not(.admin-page) .member-img-container {
+    height: clamp(205px, 68vw, 290px);
+  }
+  body:not(.royal-page):not(.admin-page) .card-img-top {
+    height: clamp(185px, 62vw, 270px);
+  }
+  body:not(.royal-page):not(.admin-page) .member-details,
+  body:not(.royal-page):not(.admin-page) .event-card-details {
+    padding: 17px;
+  }
+  body:not(.royal-page):not(.admin-page) .exec-list {
+    grid-template-columns: minmax(0,1fr);
+  }
+  body:not(.royal-page):not(.admin-page) .exec-list li {
+    padding: 13px 15px;
+    font-size: .86rem;
+  }
+  body:not(.royal-page):not(.admin-page) .slide-content h3 {
+    font-size: clamp(1.12rem, 5.8vw, 1.55rem);
+  }
+  body:not(.royal-page):not(.admin-page) .red-white-text {
+    font-size: clamp(1.1rem, 6vw, 1.55rem);
+    line-height: 1.2;
+  }
+  body:not(.royal-page):not(.admin-page) .mach-one-banner {
+    max-width: calc(100% - 12px);
+    padding: 12px 14px;
+  }
+  body:not(.royal-page):not(.admin-page) .modal-close {
+    top: 8px;
+    right: 8px;
+  }
+  body:not(.royal-page):not(.admin-page) .lightbox-close {
+    top: 10px;
+    right: 16px;
+  }
+}
+@media (max-width: 360px) {
+  body:not(.royal-page):not(.admin-page) header { padding-left: 9px; padding-right: 9px; }
+  body:not(.royal-page):not(.admin-page) .logo img { width: 74px; }
+  body:not(.royal-page):not(.admin-page) .jido-contact-icon { width: 29px; height: 29px; min-width: 29px; }
+  body:not(.royal-page):not(.admin-page) .menu-toggle { width: 41px; height: 41px; min-width: 41px; flex-basis: 41px; }
+  body:not(.royal-page):not(.admin-page) main { width: calc(100% - 20px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.royal-page):not(.admin-page) .nav-links { transition: none !important; }
+}
