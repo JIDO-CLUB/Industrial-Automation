@@ -1553,3 +1553,183 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
  .royal-page .auth-foot{margin-top:16px}
 }
 @media(prefers-reduced-motion:reduce){.showcase-orbit{animation:none!important}}
+
+
+/* ==========================================================
+   JIDO ACCOUNT EXPERIENCE — final responsive layout + drawer
+   Scoped to account pages so Apply and the public site retain
+   their existing layout and interaction.
+   ========================================================== */
+.royal-page .auth-site-header{
+  position:sticky;top:0;z-index:1600;isolation:isolate;width:100%;
+  min-height:78px;height:auto;margin:0;padding:8px clamp(18px,4vw,54px);
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+  background:rgba(8,11,14,.97);border-bottom:1px solid rgba(216,183,122,.2);
+  box-shadow:0 10px 32px rgba(0,0,0,.23);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.royal-page .auth-site-header>.logo{display:flex;align-items:center;flex:0 0 auto;line-height:0}
+.royal-page .auth-site-header .logo img{display:block;width:108px;height:62px;max-width:none;object-fit:contain}
+.royal-page .auth-site-header nav{
+  display:flex;flex:1 1 auto;min-width:0;flex-direction:row;
+  align-items:center;justify-content:flex-end;gap:0;margin:0;
+}
+.royal-page .auth-site-header .nav-links{
+  position:static;inset:auto;display:flex;flex-direction:row;align-items:center;
+  justify-content:flex-end;gap:clamp(12px,1.55vw,23px);
+  width:auto;height:auto;min-height:0;margin:0;padding:0;overflow:visible;
+  list-style:none;background:transparent;border:0;box-shadow:none;
+  transform:none;transition:none;visibility:visible;pointer-events:auto;
+}
+.royal-page .auth-site-header .nav-links li{display:block;width:auto;margin:0;padding:0;border:0}
+.royal-page .auth-site-header .nav-links li a{
+  display:inline-flex;align-items:center;min-height:38px;padding:6px 0;
+  color:#c8c4ba;font:700 .68rem/1.2 'DM Sans',sans-serif;
+  letter-spacing:.095em;text-decoration:none;white-space:nowrap;
+}
+.royal-page .auth-site-header .nav-links li a:hover,
+.royal-page .auth-site-header .nav-links li a.active{color:#e6c98f}
+.royal-page .auth-site-header .nav-links li a::after{bottom:0}
+.royal-page .auth-site-header .nav-socials{display:flex;align-items:center;gap:8px;margin-left:5px}
+.royal-page .auth-site-header .nav-socials a{
+  display:inline-flex;align-items:center;justify-content:center;width:35px;height:35px;
+  min-height:35px;padding:0;border-radius:10px;border:1px solid rgba(216,183,122,.2);
+  background:rgba(255,255,255,.025);
+}
+.royal-page .auth-site-header .nav-socials a::after{display:none}
+.royal-page .auth-site-header .nav-socials svg{width:17px;height:17px}
+.royal-page .auth-site-header .menu-toggle{display:none}
+.royal-page .mobile-nav-backdrop{display:none}
+.royal-page main.auth-shell{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,.92fr);
+  gap:clamp(30px,5vw,72px);align-items:center;
+  width:min(100% - 56px,1220px);max-width:1220px;min-height:calc(100svh - 160px);
+  margin:0 auto;padding:44px 0 52px;
+}
+.royal-page .auth-showcase{min-width:0}
+.royal-page .auth-card{min-width:0}
+.royal-page .password-control{position:relative;width:100%;min-width:0}
+.royal-page .password-control input{padding-right:72px!important}
+.royal-page .password-toggle{
+  position:absolute;right:8px;top:calc(50% - 6px);transform:translateY(-50%);
+  display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:36px;
+  padding:6px;border:0;border-radius:6px;background:transparent;color:#d6b77f;
+  font:700 .68rem 'DM Sans',sans-serif;letter-spacing:.04em;cursor:pointer;
+}
+.royal-page .password-toggle:focus-visible{outline:2px solid #d6b77f;outline-offset:1px}
+.royal-page .auth-form .password-control input{margin-bottom:12px}
+.royal-page .auth-form .auth-field{min-width:0}
+.royal-page .auth-form input{max-width:100%;min-width:0}
+.royal-page .auth-form .royal-submit{min-height:54px}
+
+/* Tablet and phone: use an intentional single-column composition. */
+@media(max-width:980px){
+  .royal-page .auth-site-header{min-height:72px;padding:7px 18px;gap:12px}
+  .royal-page .auth-site-header .logo img{width:96px;height:58px}
+  .royal-page .auth-site-header nav{flex:0 0 auto;width:auto;gap:0}
+  .royal-page .auth-site-header .menu-toggle{
+    display:flex;position:relative;z-index:1605;order:0;flex:0 0 46px;
+    width:46px;height:46px;align-items:center;justify-content:center;gap:5px;
+    margin:0;padding:10px;border:1px solid rgba(216,183,122,.34);
+    border-radius:12px;background:linear-gradient(145deg,#171c20,#0d1114);
+    cursor:pointer;touch-action:manipulation;
+  }
+  .royal-page .auth-site-header .menu-toggle .bar{
+    display:block;width:20px;height:2px;border-radius:2px;background:#f0dfbf;
+    transform-origin:center;transition:transform .22s ease,opacity .18s ease;
+  }
+  .royal-page .auth-site-header .menu-toggle.active .bar:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .royal-page .auth-site-header .menu-toggle.active .bar:nth-child(2){opacity:0}
+  .royal-page .auth-site-header .menu-toggle.active .bar:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .royal-page .auth-site-header .nav-links{
+    position:fixed;top:0;right:0;bottom:0;z-index:1602;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:0;width:min(86vw,360px);height:100vh;height:100dvh;min-height:0;
+    margin:0;padding:100px 25px max(28px,env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(155deg,#171d21 0%,#0d1115 58%,#090c0f 100%);
+    border-left:1px solid rgba(216,183,122,.27);
+    box-shadow:-28px 0 75px rgba(0,0,0,.56);
+    transform:translate3d(105%,0,0);transition:transform .28s cubic-bezier(.22,.75,.25,1);
+    visibility:hidden;pointer-events:none;
+  }
+  .royal-page .auth-site-header .nav-links.active{
+    transform:translate3d(0,0,0);visibility:visible;pointer-events:auto;
+  }
+  .royal-page .auth-site-header .nav-links li{
+    display:block;flex:0 0 auto;width:100%;margin:0;padding:0;
+    border-bottom:1px solid rgba(255,255,255,.075);
+  }
+  .royal-page .auth-site-header .nav-links li a{
+    display:flex;align-items:center;justify-content:space-between;
+    width:100%;min-height:58px;padding:14px 2px;color:#e8e1d4;
+    font-size:.82rem;line-height:1.35;letter-spacing:.13em;white-space:normal;
+  }
+  .royal-page .auth-site-header .nav-links li a.active{color:#e5c486}
+  .royal-page .auth-site-header .nav-links li a::after{display:none}
+  .royal-page .auth-site-header .nav-socials{
+    display:flex;gap:10px;margin:22px 0 0;padding:18px 0 0;border:0;
+  }
+  .royal-page .auth-site-header .nav-socials a{width:44px;height:44px;border-radius:12px}
+  .royal-page .mobile-nav-backdrop:not([hidden]){
+    display:block;position:fixed;inset:0;z-index:1500;width:100%;height:100%;
+    margin:0;padding:0;border:0;border-radius:0;background:rgba(0,0,0,.66);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);cursor:pointer;
+  }
+  .royal-page .mobile-nav-backdrop[hidden]{display:none!important}
+  html.mobile-nav-open,body.mobile-nav-open{overflow:hidden!important;overscroll-behavior:none}
+  .royal-page main.auth-shell{
+    display:grid;grid-template-columns:minmax(0,680px);justify-content:center;
+    width:100%;max-width:none;min-height:0;margin:0 auto;padding:34px 22px 46px;gap:0;
+  }
+  .royal-page .auth-showcase{display:none}
+  .royal-page .auth-card{width:100%;max-width:680px;padding:clamp(28px,5vw,44px)}
+  .royal-page .auth-card h1{font-size:clamp(2.35rem,5vw,3.15rem)}
+  .royal-page .jido-profile-shell{
+    display:flex;width:100%;max-width:760px;min-height:0;margin:0 auto;
+    padding:34px 22px 46px;align-items:flex-start;
+  }
+  .royal-page .jido-profile-card{width:100%;padding:clamp(28px,5vw,44px)}
+}
+@media(max-width:600px){
+  .royal-page .auth-site-header{min-height:66px;padding:6px 13px}
+  .royal-page .auth-site-header .logo img{width:88px;height:54px}
+  .royal-page .auth-site-header .menu-toggle{width:44px;height:44px;flex-basis:44px}
+  .royal-page .auth-site-header .nav-links{width:min(88vw,350px);padding:88px 22px max(24px,env(safe-area-inset-bottom))}
+  .royal-page main.auth-shell{padding:18px 14px 30px}
+  .royal-page .auth-card,.royal-page .jido-profile-card{padding:25px 19px 23px;border-radius:16px}
+  .royal-page .auth-brand{gap:10px;margin-bottom:20px}
+  .royal-page .auth-brand img{width:48px;height:40px}
+  .royal-page .auth-brand span{max-width:190px;font-size:.52rem;line-height:1.45;letter-spacing:.12em}
+  .royal-page .auth-kicker{font-size:.57rem;line-height:1.55;letter-spacing:.12em;margin-bottom:12px}
+  .royal-page .auth-card h1{font-size:clamp(2.15rem,9vw,2.75rem);line-height:1.04}
+  .royal-page .auth-lead{font-size:.86rem;line-height:1.65;margin-bottom:19px}
+  .royal-page .auth-tabs{gap:0;margin-bottom:16px}
+  .royal-page .auth-tab{min-height:48px;padding:12px 4px;font-size:.78rem}
+  .royal-page .auth-form{gap:4px}
+  .royal-page .auth-form label{font-size:.72rem;line-height:1.4}
+  .royal-page .auth-form input{min-height:49px;margin:5px 0 10px;padding:12px 13px;font-size:16px;line-height:1.35;border-radius:9px}
+  .royal-page .password-toggle{right:6px;min-height:40px;top:calc(50% - 3px)}
+  .royal-page .auth-form .forgot-password{min-height:42px;padding:8px 0;font-size:.78rem}
+  .royal-page .auth-message{font-size:.76rem;line-height:1.55;margin:3px 0 8px}
+  .royal-page .auth-form .royal-submit{min-height:51px;font-size:.84rem}
+  .royal-page .auth-foot{font-size:.69rem;line-height:1.65;margin-top:16px}
+  .royal-page .jido-profile-shell{padding:18px 14px 30px}
+  .royal-page .jido-profile-email{font-size:.75rem;overflow-wrap:anywhere;word-break:break-word}
+  .royal-page .jido-profile-actions{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .royal-page .jido-profile-actions a,.royal-page .jido-profile-actions button{min-height:44px;display:inline-flex;align-items:center}
+  .royal-page .auth-site-footer{padding:15px 13px}
+  .royal-page .auth-site-footer p{font-size:.65rem;line-height:1.55;margin:0}
+}
+@media(max-width:380px){
+  .royal-page .auth-site-header{padding-left:10px;padding-right:10px}
+  .royal-page .auth-site-header .logo img{width:78px;height:50px}
+  .royal-page .auth-site-header .menu-toggle{width:42px;height:42px;flex-basis:42px}
+  .royal-page main.auth-shell,.royal-page .jido-profile-shell{padding-left:11px;padding-right:11px}
+  .royal-page .auth-card,.royal-page .jido-profile-card{padding:22px 16px 20px}
+  .royal-page .auth-brand span{font-size:.49rem}
+  .royal-page .auth-tabs .auth-tab{font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .royal-page .auth-site-header .nav-links,.royal-page .auth-site-header .menu-toggle .bar{transition:none}
+}
