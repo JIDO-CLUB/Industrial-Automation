@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const SUPABASE_URL = "https://uinvowtypvcscnbmpfct.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJyb2xlIiwicmVmIjoidWludm93dHlwdmNzY25ibXBmY3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc3NzIxMzEwOCwiZXhwIjoyMDkyNzg5MTA4fQ.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E";
   const MAILER_URL = SUPABASE_URL + "/functions/v1/jido-mailer";
   const ADMIN_EMAIL = "jido@blr.amrita.edu";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
