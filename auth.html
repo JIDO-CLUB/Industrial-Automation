@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JIDO | Student Access</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JIDO | Student Access</title><link rel="icon" type="image/jpeg" href="jidohomelogo.jpg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body class="royal-page"><div class="royal-grain"></div><header class="auth-site-header">
   <a class="logo" href="index.html" aria-label="JIDO home"><img src="jidologo.png" alt="JIDO Logo"></a>
   <nav aria-label="Main navigation">
@@ -12,14 +12,63 @@
 </header><main class="auth-shell"><section class="auth-card"><div class="auth-brand"><img src="jidologo.png" alt="JIDO"><span>THE INDUSTRIAL AUTOMATION CLUB</span></div><div class="auth-kicker">AMRITA • BENGALURU</div><h1>Engineering<br><em>starts here.</em></h1><p class="auth-lead">Your student access to the JIDO community, events and experiences.</p><div class="auth-tabs"><button class="auth-tab active" id="loginTab" type="button">Sign in</button><button class="auth-tab" id="signupTab" type="button">Create account</button></div><form id="authForm" class="auth-form"><label for="fullName" id="nameLabel" hidden>Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Your full name" hidden><label for="email">Official Amrita student email</label><input id="email" type="email" required autocomplete="username" placeholder="bl.xx.u4xxx2xxxx@bl.students.amrita.edu"><label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button><div id="authMessage" class="auth-message" role="status"></div><button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button></form><p class="auth-foot">Access is restricted to verified Amrita student email addresses.</p></section></main><footer class="auth-site-footer"><p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SB_URL='https://uinvowtypvcscnbmpfct.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
-const supabase=window.supabase.createClient(SB_URL,SB_KEY);
-const form=document.getElementById('authForm'),message=document.getElementById('authMessage'),submit=document.getElementById('authSubmit'),nameInput=document.getElementById('fullName');
+const supabase=window.supabase?.createClient(SB_URL,SB_KEY);
+const form=document.getElementById('authForm'),message=document.getElementById('authMessage'),submit=document.getElementById('authSubmit'),nameInput=document.getElementById('fullName'),passwordInput=document.getElementById('password');
 let mode=new URLSearchParams(location.search).get('mode')==='recovery'?'recovery':'login';
-const emailPattern=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i;
-function setMode(next){mode=next;document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('signupTab').classList.toggle('active',mode==='signup');document.getElementById('loginTab').hidden=mode==='recovery';document.getElementById('signupTab').hidden=mode==='recovery';nameInput.hidden=mode!=='signup';document.getElementById('nameLabel').hidden=mode!=='signup';nameInput.required=mode==='signup';document.querySelector('label[for=password]').textContent=mode==='recovery'?'New password':'Password';document.getElementById('forgotPassword').hidden=mode!=='login';submit.innerHTML=(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';message.textContent='';}
-document.getElementById('loginTab').onclick=()=>setMode('login');document.getElementById('signupTab').onclick=()=>setMode('signup');
-form.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('email').value.trim().toLowerCase(),password=document.getElementById('password').value;message.className='auth-message';if(mode!=='recovery'&&!emailPattern.test(email)){message.textContent='Use the official student email format shown above.';message.classList.add('is-error');return;}submit.disabled=true;submit.textContent=mode==='login'?'Verifying…':'Creating account…';try{if(mode==='recovery'){const {error}=await supabase.auth.updateUser({password});if(error)throw error;message.textContent='Password updated. Signing you in…';message.classList.add('is-success');const {data:{user}}=await supabase.auth.getUser();location.href=user?.email?.toLowerCase()==='bl.sc.u4aie25038@bl.students.amrita.edu'?'admin.html':'index.html';return;}else if(mode==='signup'){const full_name=nameInput.value.trim();if(full_name.length<2)throw new Error('Enter your full name.');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:location.origin+'/auth.html'}});if(error)throw error;if(data.session){message.textContent='Account created. You can now sign in.';message.classList.add('is-success');setMode('login');}else{message.textContent='Check your Amrita inbox and confirm your email before signing in.';message.classList.add('is-success');}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user?.email_confirmed_at)throw new Error('Confirm your email before signing in.');location.href=email==='bl.sc.u4aie25038@bl.students.amrita.edu'?'admin.html':'index.html';}}catch(err){message.textContent=err.message||'Authentication failed.';message.classList.add('is-error');}finally{submit.disabled=false;submit.innerHTML=(mode==='login'?'Sign in':'Create account')+' <span>↗</span>'; }});
-document.getElementById('forgotPassword').onclick=async()=>{const email=document.getElementById('email').value.trim().toLowerCase();if(!emailPattern.test(email)){message.textContent='Enter your official Amrita email first.';message.className='auth-message is-error';return;}try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});if(error)throw error;message.textContent='Password reset link sent. Check your Amrita inbox.';message.className='auth-message is-success';}catch(err){message.textContent=err.message||'Could not send reset link.';message.className='auth-message is-error';}};
-if(mode==='recovery'){setMode('recovery');supabase.auth.getUser().then(({data})=>{document.getElementById('email').value=data.user?.email||'';});}
-supabase.auth.getSession().then(({data})=>{if(data.session&&new URLSearchParams(location.search).get('mode')!=='recovery')location.href=data.session.user.email?.toLowerCase()==='bl.sc.u4aie25038@bl.students.amrita.edu'?'admin.html':'index.html';});
+const emailPattern=/^bl\\.[a-z0-9]{2}\\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\\.students\\.amrita\\.edu$/i;
+function setMode(next){
+ mode=next;
+ document.getElementById('loginTab').classList.toggle('active',mode==='login');
+ document.getElementById('signupTab').classList.toggle('active',mode==='signup');
+ document.getElementById('loginTab').hidden=mode==='recovery';
+ document.getElementById('signupTab').hidden=mode==='recovery';
+ nameInput.hidden=mode!=='signup';document.getElementById('nameLabel').hidden=mode!=='signup';
+ nameInput.required=mode==='signup';
+ document.querySelector('label[for=password]').textContent=mode==='recovery'?'New password':'Password';
+ passwordInput.autocomplete=mode==='login'?'current-password':'new-password';
+ document.getElementById('forgotPassword').hidden=mode!=='login';
+ submit.innerHTML=(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';
+ message.textContent='';message.className='auth-message';
+}
+document.getElementById('loginTab').addEventListener('click',()=>setMode('login'));
+document.getElementById('signupTab').addEventListener('click',()=>setMode('signup'));
+setMode(mode);
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const email=document.getElementById('email').value.trim().toLowerCase(),password=passwordInput.value;
+ message.className='auth-message';
+ if(!supabase){message.textContent='The sign-in service did not load. Refresh the page and try again.';message.classList.add('is-error');return;}
+ if(mode!=='recovery'&&!emailPattern.test(email)){message.textContent='Use your official Amrita student email address.';message.classList.add('is-error');return;}
+ submit.disabled=true;submit.textContent=mode==='login'?'Verifying…':mode==='signup'?'Creating account…':'Updating password…';
+ try{
+  if(mode==='recovery'){
+   const {error}=await supabase.auth.updateUser({password});if(error)throw error;
+   message.textContent='Password updated. You can now sign in.';message.classList.add('is-success');
+   await supabase.auth.signOut();setMode('login');return;
+  }
+  if(mode==='signup'){
+   const full_name=nameInput.value.trim();if(full_name.length<2)throw new Error('Enter your full name.');
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:location.origin+'/auth.html'}});
+   if(error)throw error;
+   if(data.session){message.textContent='Account created. You can now sign in.';message.classList.add('is-success');setMode('login');}
+   else{message.textContent='Account request received. Confirm your email from your Amrita inbox before signing in.';message.classList.add('is-success');}
+   return;
+  }
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+  if(!data.user?.email_confirmed_at)throw new Error('Confirm your email before signing in.');
+  location.href=email==='bl.sc.u4aie25038@bl.students.amrita.edu'?'admin.html':'index.html';
+ }catch(err){message.textContent=err.message||'Authentication failed.';message.classList.add('is-error');}
+ finally{submit.disabled=false;submit.innerHTML=(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';}
+});
+document.getElementById('forgotPassword').addEventListener('click',async()=>{
+ const email=document.getElementById('email').value.trim().toLowerCase();
+ if(!emailPattern.test(email)){message.textContent='Enter your official Amrita email first.';message.className='auth-message is-error';return;}
+ if(!supabase){message.textContent='The sign-in service did not load. Refresh the page and try again.';message.className='auth-message is-error';return;}
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});if(error)throw error;message.textContent='Password reset link sent. Check your Amrita inbox.';message.className='auth-message is-success';}
+ catch(err){message.textContent=err.message||'Could not send reset link.';message.className='auth-message is-error';}
+});
+if(mode==='recovery'){
+ if(supabase)supabase.auth.getUser().then(({data})=>{document.getElementById('email').value=data.user?.email||'';});
+}
+if(!supabase){message.textContent='Sign-in service unavailable. Refresh the page to retry.';message.className='auth-message is-error';submit.disabled=true;}
 </script></body></html>
