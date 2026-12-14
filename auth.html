@@ -24,6 +24,16 @@
   </nav>
 </header>
 <main class="auth-shell">
+<aside class="auth-showcase" aria-label="JIDO member access introduction">
+  <div class="showcase-topline"><span class="showcase-live-dot"></span> JIDO / MEMBER SYSTEM</div>
+  <div class="showcase-visual" aria-hidden="true">
+    <div class="showcase-orbit orbit-a"></div><div class="showcase-orbit orbit-b"></div>
+    <div class="showcase-core"><img src="jidologo.png" alt=""></div>
+    <span class="showcase-node node-a">PLC</span><span class="showcase-node node-b">I/O</span><span class="showcase-node node-c">CTRL</span>
+  </div>
+  <div class="showcase-copy"><span>ENGINEER THE NEXT</span><h2>Build beyond<br><em>the ordinary.</em></h2><p>One student account for JIDO's projects, workshops, events and member resources.</p></div>
+  <div class="showcase-bottom"><span>AMRITA · BENGALURU</span><span>EST. 2016</span></div>
+</aside>
 <section class="auth-card" aria-labelledby="authTitle">
   <div class="auth-brand"><img src="jidologo.png" alt="JIDO"><span>THE INDUSTRIAL AUTOMATION CLUB</span></div>
   <div class="auth-kicker">AMRITA • BENGALURU / STUDENT PORTAL</div>
@@ -37,8 +47,8 @@
     <div class="auth-field" id="nameField" hidden><label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Your full name" minlength="2"></div>
     <div class="auth-field" id="phoneField" hidden><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></div>
     <div class="auth-field"><label for="email">Official Amrita student email</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="your.id@bl.students.amrita.edu"></div>
-    <div class="auth-field"><label for="password" id="passwordLabel">Password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
-    <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"></div>
+    <div class="auth-field"><label for="password" id="passwordLabel">Password</label><div class="password-control"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button></div></div>
+    <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"><button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show confirm password">Show</button></div></div>
     <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite">Connecting to secure account service…</div>
     <button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button>
@@ -103,6 +113,11 @@ function setBusy(busy,label){
   submit.disabled=busy;
   submit.innerHTML=busy?label+'…':(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';
 }
+document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{
+  const field=$(button.dataset.togglePassword),show=field.type==='password';
+  field.type=show?'text':'password';button.textContent=show?'Hide':'Show';
+  button.setAttribute('aria-label',(show?'Hide':'Show')+' password');
+}));
 $('loginTab').addEventListener('click',()=>setMode('login'));
 $('signupTab').addEventListener('click',()=>setMode('signup'));
 const menu=$('mobile-menu'),nav=document.querySelector('.auth-site-header .nav-links');
@@ -133,8 +148,14 @@ form.addEventListener('submit',async event=>{
         setMessage('Your account is ready. Opening your profile…','success');
         location.assign(email===adminEmail?'admin.html':'profile.html');return;
       }
-      setMessage('Account created. Check your Amrita inbox and confirm your email. Once confirmed, return here and sign in.','success');
-      form.reset();setMode('login');$('email').value=email;
+      const existingAccount=Array.isArray(data.user?.identities)&&data.user.identities.length===0;
+      if(existingAccount){
+        setMode('login');$('email').value=email;
+        setMessage('An account already exists with this email. No new password was created. Use “Forgot password?” to set a fresh password, then sign in.','error');
+      }else{
+        setMessage('Account created. Check your Amrita inbox and confirm your email. Once confirmed, return here and sign in.','success');
+        form.reset();setMode('login');$('email').value=email;
+      }
       return;
     }
     if(mode==='recovery'){
@@ -150,7 +171,10 @@ form.addEventListener('submit',async event=>{
     location.assign(email===adminEmail?'admin.html':'profile.html');
   }catch(error){
     console.error('JIDO authentication:',error);
-    const msg=error?.message||'Authentication could not be completed.';
+    let msg=error?.message||'Authentication could not be completed.';
+    if(mode==='login'&&error?.code==='invalid_credentials'){
+      msg='Email or password was not accepted. If you just created this account or never set a working password, choose “Forgot password?” to receive a secure password-reset link.';
+    }
     setMessage(msg,'error');
   }finally{setBusy(false);}
 });
