@@ -106,20 +106,32 @@ async function fetchEventsForSlider() {
 function initializeMobileMenu() {
     const toggle = document.getElementById('mobile-menu');
     const nav = document.querySelector('.nav-links');
-    
+
     if (toggle && nav) {
+        const setMenuOpen = (open) => {
+            toggle.classList.toggle('active', open);
+            nav.classList.toggle('active', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            document.body.style.overflow = open ? 'hidden' : '';
+        };
+
+        toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', (e) => {
             e.stopPropagation();
-            toggle.classList.toggle('active');
-            nav.classList.toggle('active');
-            document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : '';
+            setMenuOpen(!nav.classList.contains('active'));
         });
-        
+
+        nav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && nav.classList.contains('active')) setMenuOpen(false);
+        });
+
         document.addEventListener('click', (e) => {
             if (nav.classList.contains('active') && !nav.contains(e.target) && !toggle.contains(e.target)) {
-                toggle.classList.remove('active');
-                nav.classList.remove('active');
-                document.body.style.overflow = '';
+                setMenuOpen(false);
             }
         });
     }
