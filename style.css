@@ -1129,3 +1129,127 @@ footer{border-top:1px solid #d7b77d20;background:linear-gradient(90deg,#090b0e,#
 @media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}.slide.active .slide-image{transform:none}}
 
 .forgot-password{justify-self:end;background:none;border:0;color:#c9a66a;font-size:.72rem;cursor:pointer;margin:-4px 0 8px}.forgot-password:hover{text-decoration:underline}
+
+/* JIDO vibrant signature finish — midnight cobalt, kinetic teal and warm metal */
+:root{
+  --accent:#efbd63;--accent-hover:#ffdb8a;--accent-glow:rgba(239,189,99,.24);
+  --jido-cobalt:#566cff;--jido-teal:#2dd4bf;--jido-coral:#ff8a68;
+}
+body:not(.royal-page):not(.admin-page){
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(66,94,255,.19),transparent 32%),
+    radial-gradient(ellipse at 91% 26%,rgba(35,198,184,.13),transparent 30%),
+    radial-gradient(ellipse at 55% 92%,rgba(176,94,69,.11),transparent 35%),
+    linear-gradient(145deg,#080b12 0%,#10151c 46%,#0b0e14 100%);
+  background-attachment:fixed;
+}
+header{
+  z-index:1100;
+  background:linear-gradient(105deg,rgba(7,11,18,.96),rgba(15,19,29,.91) 55%,rgba(13,22,25,.94));
+  border-bottom:1px solid rgba(239,189,99,.22);
+  box-shadow:0 12px 42px rgba(0,0,0,.35),0 1px 0 rgba(86,108,255,.1);
+}
+header nav{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:clamp(12px,1.8vw,26px)}
+.nav-links{position:static;display:flex;flex-direction:row;align-items:center;transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.nav-links li a{white-space:nowrap}
+.menu-toggle{
+  background:transparent;border:0;box-shadow:none;color:var(--text-primary);
+  align-items:center;justify-content:center;min-width:44px;min-height:44px;
+}
+.menu-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.menu-toggle.active .bar:nth-child(1){transform:rotate(42deg) translate(2px,-2px)}
+.menu-toggle.active .bar:nth-child(2){opacity:0;transform:translateX(8px)}
+.menu-toggle.active .bar:nth-child(3){transform:rotate(-42deg) translate(2px,2px)}
+.event-card{position:relative;isolation:isolate}
+.event-card:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(140deg,rgba(86,108,255,.12),transparent 42%,rgba(45,212,191,.08));
+  opacity:0;transition:opacity .35s ease;
+}
+.event-card:hover:after{opacity:1}
+.event-card .card-img-top{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+.event-card:hover .card-img-top{transform:scale(1.045);filter:saturate(1.14)}
+.event-card-details h3{background:linear-gradient(100deg,#f5e9d0,#d9bd80 60%,#91d8d0);background-clip:text;-webkit-background-clip:text;color:transparent}
+.btn-primary,.tutorial-btn{
+  background:linear-gradient(110deg,#536cff 0%,#28b9b0 55%,#e8b65d 100%);
+  border:1px solid rgba(255,255,255,.14);color:#071014;
+  box-shadow:0 10px 28px rgba(67,110,220,.2);
+}
+.btn-primary:hover,.tutorial-btn:hover{filter:brightness(1.12);box-shadow:0 14px 36px rgba(45,212,191,.2)}
+.section-box,.event-card,.member-card,.tutorial-card,.info-card{
+  border-color:rgba(147,169,255,.15);
+  box-shadow:0 20px 58px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035);
+}
+.section-box:before{background:linear-gradient(90deg,transparent,rgba(86,108,255,.65),rgba(45,212,191,.55),transparent)}
+.modal-overlay{z-index:2200;pointer-events:none}
+.modal-overlay.open{pointer-events:auto}
+.modal-content{pointer-events:auto;background:linear-gradient(145deg,#171c2b,#0e141b);border-color:rgba(125,156,255,.32)}
+.modal-gallery img{border-color:rgba(45,212,191,.26);box-shadow:0 5px 18px rgba(0,0,0,.24)}
+.modal-gallery img:focus-visible{outline:2px solid var(--jido-teal);outline-offset:3px}
+.lightbox{z-index:3200;cursor:zoom-out}
+.lightbox img{cursor:default}
+#jido-entry-loader{background:radial-gradient(ellipse at 50% 45%,#20253b 0%,#0b1019 55%,#070a10 100%)}
+#jido-entry-loader .jido-loader-rule{background:linear-gradient(90deg,#566cff,#2dd4bf,#efbd63);width:78px}
+
+/* Student access is a complete site page, not a separate promo landing page. */
+body.royal-page{background:radial-gradient(ellipse at 12% 10%,rgba(86,108,255,.22),transparent 34%),radial-gradient(ellipse at 88% 75%,rgba(45,212,191,.13),transparent 34%),linear-gradient(140deg,#080b13,#141923 55%,#0a1117);display:flex;flex-direction:column;min-height:100vh}
+.royal-page:before{background:radial-gradient(ellipse at 14% 12%,rgba(86,108,255,.16),transparent 36%),radial-gradient(ellipse at 86% 82%,rgba(45,212,191,.12),transparent 38%),linear-gradient(130deg,#080a0d 0%,#111725 48%,#080d12 100%)}
+.royal-page .auth-site-header{position:sticky;top:0;flex-shrink:0}
+.royal-page main.auth-shell{
+  position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);
+  place-items:center;width:100%;max-width:720px;min-height:0;flex:1;
+  margin:0 auto;padding:54px 24px;
+}
+.royal-page .auth-card{
+  width:100%;max-width:610px;margin:0 auto;
+  background:linear-gradient(145deg,rgba(27,34,52,.97),rgba(12,17,25,.98));
+  border-color:rgba(123,158,255,.28);
+  box-shadow:0 34px 100px rgba(0,0,0,.48),0 0 70px rgba(86,108,255,.08),inset 0 1px rgba(255,255,255,.07);
+}
+.royal-page .auth-brand span,.royal-page .auth-kicker{color:#e8c27b}
+.royal-page .auth-card h1 em{background:linear-gradient(90deg,#f0c978,#8bdcd0,#aab6ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.royal-page .auth-tab.active:after{background:linear-gradient(90deg,#566cff,#2dd4bf,#efbd63)}
+.royal-page .royal-submit{background:linear-gradient(110deg,#536cff,#28b9b0 58%,#e8b65d);color:#071014}
+.royal-page .auth-form input{background:rgba(4,8,15,.72);border-color:rgba(145,169,255,.2)}
+.royal-page .auth-form input:focus{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.auth-site-footer{position:relative;z-index:1;text-align:center;padding:22px 16px;border-top:1px solid rgba(239,189,99,.13);background:rgba(5,8,13,.5)}
+.auth-site-footer p{margin:0;color:#999b9f;font-size:.75rem;letter-spacing:.02em}
+.auth-site-header .nav-links [data-jido-account]{color:#f0c978!important}
+.auth-site-header .logo img{width:100px;height:62px}
+.auth-site-header .nav-links{gap:clamp(12px,1.7vw,24px)}
+@media(max-width:900px){
+  header nav{gap:12px}
+  .nav-links{gap:16px}
+}
+@media(max-width:768px){
+  header{z-index:1200}
+  header nav{flex-direction:row;align-items:center;gap:10px}
+  .menu-toggle{display:flex;order:1;position:relative;z-index:1202}
+  .jido-contact-row{order:2;gap:7px}
+  .nav-links{
+    position:fixed;top:0;right:0;left:auto;display:flex;flex-direction:column;
+    align-items:stretch;justify-content:flex-start;gap:20px;
+    width:min(84vw,370px);height:100dvh;min-height:100vh;
+    padding:112px 28px 40px;background:linear-gradient(155deg,rgba(12,18,31,.99),rgba(7,15,20,.99));
+    border-left:1px solid rgba(45,212,191,.24);box-shadow:-30px 0 90px rgba(0,0,0,.5);
+    transform:translate3d(105%,0,0);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease,visibility .38s;
+    z-index:1201;overflow-y:auto;
+  }
+  .nav-links.active{transform:translate3d(0,0,0);opacity:1;visibility:visible;pointer-events:auto}
+  .nav-links li{width:100%;padding:0 0 13px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-links li a{display:block;font-size:.88rem;letter-spacing:1.6px;padding:8px 0}
+  .nav-links li a::after{bottom:0}
+  .royal-page .auth-site-header{position:sticky}
+  .royal-page main.auth-shell{padding:38px 16px;min-height:calc(100svh - 150px)}
+  .royal-page .auth-card{padding:34px 26px}
+}
+@media(max-width:420px){
+  .auth-site-header .logo img{width:80px;height:52px}
+  .royal-page .auth-card{padding:28px 20px}
+  .royal-page .auth-brand{margin-bottom:28px}
+  .auth-site-footer p{font-size:.68rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .event-card .card-img-top,.nav-links,.event-card:after{transition:none}
+}
