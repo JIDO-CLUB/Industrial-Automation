@@ -241,159 +241,92 @@ function initializeEventForm() {
     const applyBtn = document.getElementById('applyEventBtn');
     const form = document.getElementById('modernEventForm');
     const responseBox = document.getElementById('responseMessage');
-    
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E'; 
-    const SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co/rest/v1/MACHONE';
+    const SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InVpbnZvd3R5cHZjc2nbmpfctIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+    const MAILER_URL = SUPABASE_URL + '/functions/v1/jido-mailer';
+
+    async function mailer(action, values = {}) {
+        const response = await fetch(MAILER_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({ action, ...values })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Could not contact the registration service.');
+        return result;
+    }
 
     if (applyBtn && formBox) {
-        // Ensure form is hidden initially to make the button have a clear effect
         formBox.style.display = 'none';
-
         applyBtn.addEventListener('click', async () => {
-            // Check team count before opening the form
             try {
-                const countResponse = await fetch(`${SUPABASE_URL}?select=id`, {
-                    method: 'GET',
-                    headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Range-Unit': 'items',
-                        'Prefer': 'count=exact'
+                const result = await mailer('get-registration-count');
+                if (result.count >= 55) {
+                    formBox.style.display = 'block';
+                    formBox.classList.add('active');
+                    applyBtn.style.display = 'none';
+                    if (form) form.style.display = 'none';
+                    if (responseBox) {
+                        responseBox.style.display = 'block';
+                        responseBox.className = 'error';
+                        responseBox.innerHTML = '<strong>Registration Closed:</strong> The maximum limit of 55 teams has been reached.';
                     }
-                });
-                
-                // Supabase returns total count in the Content-Range header (e.g., "0-24/25")
-                const contentRange = countResponse.headers.get('content-range');
-                if (contentRange) {
-                    const totalCount = parseInt(contentRange.split('/')[1], 10);
-                    if (totalCount >= 55) {
-                        formBox.style.display = 'block';
-                        formBox.classList.add('active');
-                        applyBtn.style.display = 'none';
-                        if(form) form.style.display = 'none';
-                        if(responseBox) {
-                            responseBox.style.display = 'block';
-                            responseBox.className = 'error';
-                            responseBox.innerHTML = "<strong>Registration Closed:</strong> The maximum limit of 55 teams has been reached.";
-                        }
-                        formBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        return;
-                    }
+                    formBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
                 }
-            } catch (err) {
-                console.error('Could not verify team count:', err);
+            } catch (error) {
+                console.error('Could not verify team count:', error);
             }
-
             formBox.style.display = 'block';
             formBox.classList.add('active');
-            
-            if(responseBox) responseBox.style.display = 'none';
-            if(form) form.reset();
-            
+            if (responseBox) responseBox.style.display = 'none';
+            if (form) form.reset();
             applyBtn.style.display = 'none';
-            
-            // Smoothly scroll down to the form
             formBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
     }
-    
+
     if (form) {
         const submitBtn = form.querySelector('button[type="submit"]');
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
             submitBtn.disabled = true;
-            submitBtn.innerText = "Processing...";
-            
-            const formData = new FormData(form);
-            const dataPayload = Object.fromEntries(formData.entries());
-            
-            // Format participants to integer if it exists
-            if (dataPayload.participants) {
-                dataPayload.participants = parseInt(dataPayload.participants, 10);
-            }
-            
+            submitBtn.innerText = 'Processing...';
+            const dataPayload = Object.fromEntries(new FormData(form).entries());
+            if (dataPayload.participants) dataPayload.participants = parseInt(dataPayload.participants, 10);
             try {
-                // Double-check count right before submitting
-                const countCheck = await fetch(`${SUPABASE_URL}?select=id`, {
-                    method: 'GET',
-                    headers: {
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Range-Unit': 'items',
-                        'Prefer': 'count=exact'
-                    }
-                });
-                const rangeHeader = countCheck.headers.get('content-range');
-                if (rangeHeader) {
-                    const currentTotal = parseInt(rangeHeader.split('/')[1], 10);
-                    if (currentTotal >= 55) {
-                        throw new Error('Registration closed: The maximum limit of 55 teams has already been reached.');
-                    }
-                }
-
-                const response = await fetch(SUPABASE_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                        'Prefer': 'return=representation'
-                    },
-                    body: JSON.stringify(dataPayload)
-                });
-                
-                if (!response.ok) {
-                    const errData = await response.json();
-                    
-                    // Intercept database constraint violations (duplicate data)
-                    if (errData.code === '23505' || (errData.message && errData.message.includes('duplicate key'))) {
-                        throw new Error('A user is already registered using this email or phone number.');
-                    }
-                    
-                    throw new Error(errData.message || 'Failed to submit registration');
-                }
-                
-                if(responseBox) {
+                const result = await mailer('submit-registration', { registration: dataPayload });
+                if (responseBox) {
                     responseBox.style.display = 'block';
-                    responseBox.className = 'success';
-                    responseBox.innerText = "Registration successful!";
+                    responseBox.className = result.email_sent ? 'success' : 'error';
+                    responseBox.innerText = result.email_sent
+                        ? 'Registration successful! A confirmation email has been sent to your college email.'
+                        : (result.message || 'Registration was saved, but the confirmation email could not be sent. Please contact JIDO.');
                 }
                 form.reset();
-                
-                // Clear the dynamic participants container if they registered a team
                 const dynamicContainer = document.getElementById('dynamic-members-container');
-                if(dynamicContainer) {
-                    dynamicContainer.innerHTML = '';
-                }
-
+                if (dynamicContainer) dynamicContainer.innerHTML = '';
             } catch (error) {
                 console.error('Submission error:', error);
-                if(responseBox) {
+                if (responseBox) {
                     responseBox.style.display = 'block';
                     responseBox.className = 'error';
-                    
-                    const errMsg = error.message.toLowerCase();
-                    
-                    // 1. Detect network blocks (Adblockers, strict firewalls)
-                    if (errMsg.includes('failed to fetch') || errMsg.includes('networkerror')) {
-                        responseBox.innerHTML = "<strong>Network Blocked:</strong> Your browser or Wi-Fi network is blocking the connection. Please disable adblockers or switch to Mobile Data and try again.";
-                    } 
-                    // 2. Detect duplicate entries
-                    else if (errMsg.includes('already registered')) {
-                        responseBox.innerHTML = "<strong>Registration Failed:</strong> A user is already registered using this email or phone number.";
-                    } 
-                    // 3. Detect max limit reached
-                    else if (errMsg.includes('maximum limit') || errMsg.includes('registration closed')) {
-                        responseBox.innerHTML = "<strong>Registration Closed:</strong> The maximum limit of 55 teams has been reached.";
-                    }
-                    // 4. Fallback for any other errors
-                    else {
-                        responseBox.innerText = "Error: " + error.message; 
+                    const message = String(error.message || error);
+                    const lower = message.toLowerCase();
+                    if (lower.includes('already registered')) {
+                        responseBox.innerHTML = '<strong>Registration Failed:</strong> A user is already registered using this email or phone number.';
+                    } else if (lower.includes('maximum limit') || lower.includes('registration closed')) {
+                        responseBox.innerHTML = '<strong>Registration Closed:</strong> The maximum limit of 55 teams has been reached.';
+                    } else {
+                        responseBox.innerText = 'Error: ' + message;
                     }
                 }
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerText = "Confirm Registration";
+                submitBtn.innerText = 'Confirm Registration';
             }
         });
     }
