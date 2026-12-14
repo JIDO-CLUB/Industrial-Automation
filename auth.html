@@ -32,6 +32,21 @@ function setMode(next){
 }
 document.getElementById('loginTab').addEventListener('click',()=>setMode('login'));
 document.getElementById('signupTab').addEventListener('click',()=>setMode('signup'));
+const menuToggle=document.getElementById('mobile-menu'),siteNav=document.querySelector('.auth-site-header .nav-links');
+if(menuToggle&&siteNav){
+ menuToggle.addEventListener('click',()=>{
+  const open=siteNav.classList.toggle('active');
+  menuToggle.classList.toggle('active',open);
+  menuToggle.setAttribute('aria-expanded',String(open));
+  menuToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+ });
+ siteNav.addEventListener('click',event=>{
+  if(event.target.closest('a')){
+   siteNav.classList.remove('active');menuToggle.classList.remove('active');
+   menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Open navigation');
+  }
+ });
+}
 setMode(mode);
 form.addEventListener('submit',async e=>{
  e.preventDefault();
