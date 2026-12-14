@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     highlightCurrentPage();
     initializeMobileMenu();
     initializeAccountLink();
+    await loadPublicSiteContent();
     if (document.querySelector('.event-grid')) await loadCmsEventsPage();
     initializeModals();
     initializeRevealMotion();
@@ -73,6 +74,18 @@ function initializeAccountLink() {
 
 const JIDO_SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
 const JIDO_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+async function loadPublicSiteContent(){
+ const targets=document.querySelectorAll('[data-jido-content]');
+ const link=document.querySelector('[data-jido-whatsapp-link]');
+ if(!targets.length&&!link)return;
+ try{
+  const response=await fetch(JIDO_SUPABASE_URL+'/rest/v1/jido_site_content?select=content_key,content_value',{headers:{apikey:JIDO_PUBLIC_KEY,Authorization:'Bearer '+JIDO_PUBLIC_KEY}});
+  if(!response.ok)return;
+  const rows=await response.json(),values=Object.fromEntries(rows.map(row=>[row.content_key,row.content_value]));
+  targets.forEach(node=>{const value=values[node.dataset.jidoContent];if(typeof value==='string')node.textContent=value;});
+  if(link&&values.home_whatsapp_url){const target=new URL(values.home_whatsapp_url,location.href);if(target.protocol==='https:')link.href=target.href;}
+ }catch(error){console.warn('JIDO site content unavailable:',error);}
+}
 async function fetchPublishedCmsEvents() {
     const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=12', {
         headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
