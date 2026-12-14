@@ -54,7 +54,7 @@ try{
    const {error}=await sb.auth.updateUser({data:{...user.user_metadata,full_name:name,phone:digits}});
    if(error)throw error;
    const {error:profileError}=await sb.from('jido_member_profiles')
-     .update({full_name:name,phone:digits,updated_at:new Date().toISOString()}).eq('user_id',user.id);
+     .update({full_name:name,phone:digits}).eq('user_id',user.id);
    if(profileError)throw profileError;
    note('Profile saved successfully.','success');
   }
