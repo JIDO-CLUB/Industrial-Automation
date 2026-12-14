@@ -1127,3 +1127,5 @@ footer{border-top:1px solid #d7b77d20;background:linear-gradient(90deg,#090b0e,#
 [data-reveal].is-visible{opacity:1;transform:translateY(0)}
 @media(max-width:768px){.slider-container{border-radius:14px}.section-box{background:linear-gradient(145deg,#1a1c1e,#111316)}}
 @media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}.slide.active .slide-image{transform:none}}
+
+.forgot-password{justify-self:end;background:none;border:0;color:#c9a66a;font-size:.72rem;cursor:pointer;margin:-4px 0 8px}.forgot-password:hover{text-decoration:underline}
