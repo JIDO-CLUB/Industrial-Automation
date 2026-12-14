@@ -1210,3 +1210,71 @@ header .menu-toggle{flex:0 0 auto}
 .royal-page .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .royal-page .auth-tab{width:100%;text-align:center;padding:14px 8px}
 .royal-page .auth-tab.active:after{left:14%;right:14%}
+
+
+/* JIDO motion layer — precision, robotics and industrial telemetry */
+.logo img{
+  width:150px;height:94px;object-fit:contain;
+  transform-origin:left center;
+}
+.auth-site-header .logo img{width:146px;height:84px;object-fit:contain}
+body:not(.admin-page){position:relative}
+body:not(.admin-page)::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.19;
+  background:
+    linear-gradient(rgba(215,183,125,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(215,183,125,.08) 1px,transparent 1px);
+  background-size:58px 58px;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 78%);
+  animation:jido-grid-drift 28s linear infinite;
+}
+body:not(.admin-page)::after{
+  content:"JIDO  /  AUTOMATION SYSTEMS     •     PLC  //  ROBOTICS  //  CONTROL     •     01—26";
+  position:fixed;right:18px;bottom:14px;z-index:2;pointer-events:none;
+  color:rgba(224,192,137,.34);font:600 9px/1.4 'Montserrat',sans-serif;
+  letter-spacing:.2em;white-space:nowrap;
+  animation:jido-status-pulse 5s ease-in-out infinite;
+}
+body:not(.admin-page)>header,body:not(.admin-page)>main,body:not(.admin-page)>footer,
+body:not(.admin-page)>.auth-shell,body:not(.admin-page)>.auth-site-footer{position:relative;z-index:1}
+body:not(.admin-page) .section-box,body:not(.admin-page) .info-card,
+body:not(.admin-page) .event-card,body:not(.admin-page) .member-card,
+body:not(.admin-page) .tutorial-card,body:not(.admin-page) .auth-card{
+  isolation:isolate;
+}
+body:not(.admin-page) .section-box::after,
+body:not(.admin-page) .info-card::after,
+body:not(.admin-page) .event-card::after,
+body:not(.admin-page) .member-card::after,
+body:not(.admin-page) .tutorial-card::after,
+body:not(.admin-page) .auth-card::after{
+  content:"";position:absolute;top:0;left:-120%;width:55%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,216,167,.75),transparent);
+  pointer-events:none;animation:jido-scanline 8s ease-in-out infinite;
+}
+body:not(.admin-page) .section-box,body:not(.admin-page) .info-card,
+body:not(.admin-page) .event-card,body:not(.admin-page) .member-card,
+body:not(.admin-page) .tutorial-card,body:not(.admin-page) .auth-card{position:relative;overflow:hidden}
+body:not(.admin-page) .nav-links li a{transition:color .25s ease,text-shadow .25s ease}
+body:not(.admin-page) .nav-links li a:hover{ text-shadow:0 0 18px rgba(215,183,125,.38)}
+body:not(.admin-page) .logo img{transition:filter .35s ease,transform .35s ease}
+body:not(.admin-page) .logo img:hover{transform:scale(1.045);filter:drop-shadow(0 0 18px rgba(215,183,125,.38))}
+@keyframes jido-grid-drift{from{background-position:0 0,0 0}to{background-position:0 58px,58px 0}}
+@keyframes jido-scanline{0%,65%{left:-120%;opacity:0}72%{opacity:.8}88%,100%{left:140%;opacity:0}}
+@keyframes jido-status-pulse{0%,100%{opacity:.45}50%{opacity:.9}}
+@media(max-width:900px){
+  .logo img{width:118px;height:76px}
+  .auth-site-header .logo img{width:118px;height:72px}
+}
+@media(max-width:768px){
+  .logo img{width:108px;height:70px}
+  .auth-site-header .logo img{width:106px;height:66px}
+  body:not(.admin-page)::after{right:10px;bottom:8px;font-size:7px;letter-spacing:.12em}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.admin-page)::before,body:not(.admin-page)::after,
+  body:not(.admin-page) .section-box::after,body:not(.admin-page) .info-card::after,
+  body:not(.admin-page) .event-card::after,body:not(.admin-page) .member-card::after,
+  body:not(.admin-page) .tutorial-card::after,body:not(.admin-page) .auth-card::after{animation:none}
+  body:not(.admin-page) .logo img{transition:none}
+}
