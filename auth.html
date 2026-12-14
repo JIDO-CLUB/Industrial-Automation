@@ -1,104 +1,175 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JIDO | Student Access</title><link rel="icon" type="image/jpeg" href="jidohomelogo.jpg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body class="royal-page"><div class="royal-grain"></div><header class="auth-site-header">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JIDO | Student Access</title>
+<link rel="icon" type="image/jpeg" href="jidohomelogo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="royal-page">
+<div class="royal-grain"></div>
+<header class="auth-site-header">
   <a class="logo" href="index.html" aria-label="JIDO home"><img src="jidologo.png" alt="JIDO Logo"></a>
   <nav aria-label="Main navigation">
     <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Open navigation" aria-expanded="false"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li><li><a href="members.html">Members</a></li><li><a href="events.html">Events</a></li><li><a href="tutorials.html">Tutorials</a></li><li><a href="apply.html">Apply</a></li><li><a href="auth.html" class="active" data-jido-account>Student Access</a></li>
     </ul>
-    <div class="jido-contact-row"><a class="jido-contact-icon jido-email" href="mailto:jido@blr.amrita.edu" aria-label="Email JIDO" title="Email JIDO"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a><a class="jido-contact-icon jido-instagram" href="https://www.instagram.com/jido_ase/" target="_blank" rel="noopener noreferrer" aria-label="JIDO on Instagram" title="JIDO on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"/></svg></a></div>
+    <div class="jido-contact-row">
+      <a class="jido-contact-icon jido-email" href="mailto:jido@blr.amrita.edu" aria-label="Email JIDO" title="Email JIDO"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+      <a class="jido-contact-icon jido-instagram" href="https://www.instagram.com/jido_ase/" target="_blank" rel="noopener noreferrer" aria-label="JIDO on Instagram" title="JIDO on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.5" r="1"/></svg></a>
+    </div>
   </nav>
-</header><main class="auth-shell"><section class="auth-card"><div class="auth-brand"><img src="jidologo.png" alt="JIDO"><span>THE INDUSTRIAL AUTOMATION CLUB</span></div><div class="auth-kicker">AMRITA • BENGALURU / STUDENT PORTAL</div><h1 class="auth-title">Enter the <em>control room.</em></h1><p class="auth-lead">Your gateway to JIDO projects, events and the next generation of industrial automation.</p><div class="auth-tabs" role="group" aria-label="Choose account action"><button class="auth-tab active" id="loginTab" type="button" onclick="window.jidoSetAuthMode && window.jidoSetAuthMode('login')">Sign in</button><button class="auth-tab" id="signupTab" type="button" onclick="window.jidoSetAuthMode && window.jidoSetAuthMode('signup')">Create account</button></div><form id="authForm" class="auth-form"><label for="fullName" id="nameLabel" hidden>Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Your full name" hidden><label for="email">Official Amrita student email</label><input id="email" type="email" required autocomplete="username" placeholder="bl.xx.u4xxx2xxxx@bl.students.amrita.edu"><label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button><div id="authMessage" class="auth-message" role="status"></div><button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button></form><p class="auth-foot">Access is restricted to verified Amrita student email addresses.</p></section></main><footer class="auth-site-footer"><p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+</header>
+<main class="auth-shell">
+<section class="auth-card" aria-labelledby="authTitle">
+  <div class="auth-brand"><img src="jidologo.png" alt="JIDO"><span>THE INDUSTRIAL AUTOMATION CLUB</span></div>
+  <div class="auth-kicker">AMRITA • BENGALURU / STUDENT PORTAL</div>
+  <h1 id="authTitle" class="auth-title">Enter the <em>control room.</em></h1>
+  <p class="auth-lead">Your gateway to JIDO projects, events and the next generation of industrial automation.</p>
+  <div class="auth-tabs" role="group" aria-label="Choose account action" id="authTabs">
+    <button class="auth-tab active" id="loginTab" type="button" aria-pressed="true">Sign in</button>
+    <button class="auth-tab" id="signupTab" type="button" aria-pressed="false">Create account</button>
+  </div>
+  <form id="authForm" class="auth-form" novalidate>
+    <div class="auth-field" id="nameField" hidden><label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Your full name" minlength="2"></div>
+    <div class="auth-field" id="phoneField" hidden><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="10-digit mobile number"></div>
+    <div class="auth-field"><label for="email">Official Amrita student email</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="your.id@bl.students.amrita.edu"></div>
+    <div class="auth-field"><label for="password" id="passwordLabel">Password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div>
+    <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"></div>
+    <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
+    <div id="authMessage" class="auth-message" role="status" aria-live="polite">Connecting to secure account service…</div>
+    <button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button>
+  </form>
+  <p class="auth-foot">Access is restricted to verified Amrita student email addresses. Email confirmation remains required before first sign-in.</p>
+</section>
+</main>
+<footer class="auth-site-footer"><p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p></footer>
+<script>
+(() => {
+'use strict';
 const SB_URL='https://uinvowtypvcscnbmpfct.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
-const supabase=window.supabase?.createClient(SB_URL,SB_KEY);
-const form=document.getElementById('authForm'),message=document.getElementById('authMessage'),submit=document.getElementById('authSubmit'),nameInput=document.getElementById('fullName'),passwordInput=document.getElementById('password');
+const $=id=>document.getElementById(id);
+const form=$('authForm'), message=$('authMessage'), submit=$('authSubmit');
 let mode=new URLSearchParams(location.search).get('mode')==='recovery'?'recovery':'login';
-const emailPattern=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i;
+let client=null, libraryPromise=null;
+const adminEmail='bl.sc.u4aie25038@bl.students.amrita.edu';
+const emailPattern=/^[^\s@]+@bl\.students\.amrita\.edu$/i;
+const phonePattern=/^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+function setMessage(text,type=''){message.textContent=text;message.className='auth-message'+(type?' is-'+type:'');}
 function setMode(next){
- mode=next;window.jidoAuthMode=next;
- document.getElementById('loginTab').classList.toggle('active',mode==='login');
- document.getElementById('signupTab').classList.toggle('active',mode==='signup');
- document.getElementById('loginTab').hidden=mode==='recovery';
- document.getElementById('signupTab').hidden=mode==='recovery';
- nameInput.hidden=mode!=='signup';document.getElementById('nameLabel').hidden=mode!=='signup';
- nameInput.required=mode==='signup';
- document.querySelector('label[for=password]').textContent=mode==='recovery'?'New password':'Password';
- passwordInput.autocomplete=mode==='login'?'current-password':'new-password';
- document.getElementById('forgotPassword').hidden=mode!=='login';
- submit.innerHTML=(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';
- message.textContent='';message.className='auth-message';
+  mode=next;
+  const signup=next==='signup', recovery=next==='recovery';
+  $('loginTab').classList.toggle('active',next==='login');
+  $('signupTab').classList.toggle('active',signup);
+  $('loginTab').setAttribute('aria-pressed',String(next==='login'));
+  $('signupTab').setAttribute('aria-pressed',String(signup));
+  $('authTabs').hidden=recovery;
+  $('nameField').hidden=!signup; $('phoneField').hidden=!signup; $('confirmField').hidden=!(signup||recovery);
+  $('fullName').required=signup; $('phone').required=signup; $('confirmPassword').required=signup||recovery;
+  $('passwordLabel').textContent=recovery?'New password':'Password';
+  $('password').autocomplete=next==='login'?'current-password':'new-password';
+  $('forgotPassword').hidden=next!=='login';
+  submit.innerHTML=(next==='login'?'Sign in':signup?'Create account':'Update password')+' <span>↗</span>';
+  $('authTitle').innerHTML=signup?'Create your <em>JIDO account.</em>':recovery?'Reset your <em>password.</em>':'Enter the <em>control room.</em>';
+  setMessage('');
 }
-window.jidoSetAuthMode=setMode;
-document.getElementById('loginTab').addEventListener('click',()=>setMode('login'));
-document.getElementById('signupTab').addEventListener('click',()=>setMode('signup'));
-const menuToggle=document.getElementById('mobile-menu'),siteNav=document.querySelector('.auth-site-header .nav-links');
-if(menuToggle&&siteNav){
- menuToggle.addEventListener('click',()=>{
-  const open=siteNav.classList.toggle('active');
-  menuToggle.classList.toggle('active',open);
-  menuToggle.setAttribute('aria-expanded',String(open));
-  menuToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
- });
- siteNav.addEventListener('click',event=>{
-  if(event.target.closest('a')){
-   siteNav.classList.remove('active');menuToggle.classList.remove('active');
-   menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Open navigation');
-  }
- });
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src=src;script.async=true;
+    script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(new Error('Could not load '+src));};
+    document.head.appendChild(script);
+  });
 }
-setMode(mode);
-form.addEventListener('submit',async e=>{
- e.preventDefault();mode=window.jidoAuthMode||mode;
- const email=document.getElementById('email').value.trim().toLowerCase(),password=passwordInput.value;
- message.className='auth-message';
- if(!supabase){message.textContent='The sign-in service did not load. Refresh the page and try again.';message.classList.add('is-error');return;}
- if(mode!=='recovery'&&!emailPattern.test(email)){message.textContent='Use your official Amrita student email address.';message.classList.add('is-error');return;}
- submit.disabled=true;submit.textContent=mode==='login'?'Verifying…':mode==='signup'?'Creating account…':'Updating password…';
- try{
-  if(mode==='recovery'){
-   const {error}=await supabase.auth.updateUser({password});if(error)throw error;
-   message.textContent='Password updated. You can now sign in.';message.classList.add('is-success');
-   await supabase.auth.signOut();setMode('login');message.textContent='Password updated. You can now sign in.';message.classList.add('is-success');return;
-  }
+async function getClient(){
+  if(client)return client;
+  if(!libraryPromise)libraryPromise=(async()=>{
+    if(!window.supabase?.createClient){
+      try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
+      catch(first){await loadScript('https://unpkg.com/@supabase/supabase-js@2');}
+    }
+    if(!window.supabase?.createClient)throw new Error('The secure sign-in library did not load. Check your internet connection and refresh.');
+    client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    return client;
+  })();
+  return libraryPromise;
+}
+function validStudentEmail(email){return emailPattern.test(email);}
+function normalizedPhone(value){return value.replace(/[\s()-]/g,'');}
+function setBusy(busy,label){
+  submit.disabled=busy;
+  submit.innerHTML=busy?label+'…':(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';
+}
+$('loginTab').addEventListener('click',()=>setMode('login'));
+$('signupTab').addEventListener('click',()=>setMode('signup'));
+const menu=$('mobile-menu'),nav=document.querySelector('.auth-site-header .nav-links');
+if(menu&&nav){
+  menu.addEventListener('click',()=>{const open=nav.classList.toggle('active');menu.classList.toggle('active',open);menu.setAttribute('aria-expanded',String(open));});
+  nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('active');menu.classList.remove('active');menu.setAttribute('aria-expanded','false');}});
+}
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const email=$('email').value.trim().toLowerCase(), password=$('password').value;
+  if(!validStudentEmail(email)){setMessage('Use your official Amrita student email ending in @bl.students.amrita.edu.','error');$('email').focus();return;}
+  if(password.length<8){setMessage('Your password must contain at least 8 characters.','error');$('password').focus();return;}
   if(mode==='signup'){
-   const full_name=nameInput.value.trim();if(full_name.length<2)throw new Error('Enter your full name.');
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:location.origin+'/auth.html'}});
-   if(error)throw error;
-   if(data.session){message.textContent='Account created. You can now sign in.';message.classList.add('is-success');setMode('login');}
-   else{message.textContent='Account request received. Confirm your email from your Amrita inbox before signing in.';message.classList.add('is-success');}
-   return;
+    const name=$('fullName').value.trim(), phone=normalizedPhone($('phone').value.trim()), confirm=$('confirmPassword').value;
+    if(name.length<2){setMessage('Enter your full name.','error');$('fullName').focus();return;}
+    if(!phonePattern.test(phone)){setMessage('Enter a valid 10-digit Indian mobile number, optionally with +91.','error');$('phone').focus();return;}
+    if(password!==confirm){setMessage('The two passwords do not match. Please re-enter them.','error');$('confirmPassword').focus();return;}
   }
-  const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
-  if(!data.user?.email_confirmed_at)throw new Error('Confirm your email before signing in.');
-  location.href=email==='bl.sc.u4aie25038@bl.students.amrita.edu'?'admin.html':'index.html';
- }catch(err){message.textContent=err.message||'Authentication failed.';message.classList.add('is-error');}
- finally{submit.disabled=false;submit.innerHTML=(mode==='login'?'Sign in':mode==='signup'?'Create account':'Update password')+' <span>↗</span>';}
+  if(mode==='recovery'&&password!==$('confirmPassword').value){setMessage('The two passwords do not match.','error');$('confirmPassword').focus();return;}
+  setBusy(true,mode==='login'?'Signing in':mode==='signup'?'Creating account':'Updating password');
+  try{
+    const sb=await getClient();
+    if(mode==='signup'){
+      const full_name=$('fullName').value.trim(), phone=normalizedPhone($('phone').value.trim());
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+'/auth.html?confirmed=1'}});
+      if(error)throw error;
+      if(data.session){
+        setMessage('Your account is ready. Opening your profile…','success');
+        location.assign(email===adminEmail?'admin.html':'profile.html');return;
+      }
+      setMessage('Account created. Check your Amrita inbox and confirm your email. Once confirmed, return here and sign in.','success');
+      form.reset();setMode('login');$('email').value=email;
+      return;
+    }
+    if(mode==='recovery'){
+      const {error}=await sb.auth.updateUser({password});if(error)throw error;
+      await sb.auth.signOut();
+      setMode('login');$('email').value=email;
+      setMessage('Password updated successfully. Sign in with your new password.','success');return;
+    }
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!data.user?.email_confirmed_at)throw new Error('Confirm your email before signing in.');
+    setMessage('Signed in successfully. Opening your profile…','success');
+    location.assign(email===adminEmail?'admin.html':'profile.html');
+  }catch(error){
+    console.error('JIDO authentication:',error);
+    const msg=error?.message||'Authentication could not be completed.';
+    setMessage(msg,'error');
+  }finally{setBusy(false);}
 });
-document.getElementById('forgotPassword').addEventListener('click',async()=>{
- const email=document.getElementById('email').value.trim().toLowerCase();
- if(!emailPattern.test(email)){message.textContent='Enter your official Amrita email first.';message.className='auth-message is-error';return;}
- if(!supabase){message.textContent='The sign-in service did not load. Refresh the page and try again.';message.className='auth-message is-error';return;}
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});if(error)throw error;message.textContent='Password reset link sent. Check your Amrita inbox.';message.className='auth-message is-success';}
- catch(err){message.textContent=err.message||'Could not send reset link.';message.className='auth-message is-error';}
+$('forgotPassword').addEventListener('click',async()=>{
+  const email=$('email').value.trim().toLowerCase();
+  if(!validStudentEmail(email)){setMessage('Enter your official Amrita student email first.','error');$('email').focus();return;}
+  $('forgotPassword').disabled=true;
+  try{
+    const sb=await getClient();
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});
+    if(error)throw error;
+    setMessage('Password reset link sent. Check your Amrita inbox.','success');
+  }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset link.','error');}
+  finally{$('forgotPassword').disabled=false;}
 });
-if(mode==='recovery'){
- if(supabase)supabase.auth.getUser().then(({data})=>{document.getElementById('email').value=data.user?.email||'';});
-}
-if(!supabase){message.textContent='Sign-in service unavailable. Refresh the page to retry.';message.className='auth-message is-error';submit.disabled=true;}
-</script><script>
-// Independent tab fallback: keeps the mode switch responsive even if another auth helper fails.
-document.addEventListener('DOMContentLoaded',()=>{
- const login=document.getElementById('loginTab'),signup=document.getElementById('signupTab');
- const switchMode=next=>{if(typeof window.jidoSetAuthMode==='function'){window.jidoSetAuthMode(next);return;}
-  window.jidoAuthMode=next;
-  login.classList.toggle('active',next==='login');signup.classList.toggle('active',next==='signup');
-  const name=document.getElementById('fullName'),label=document.getElementById('nameLabel'),submit=document.getElementById('authSubmit'),forgot=document.getElementById('forgotPassword');
-  name.hidden=label.hidden=next!=='signup';name.required=next==='signup';forgot.hidden=next!=='login';
-  submit.innerHTML=(next==='signup'?'Create account':'Sign in')+' <span>↗</span>';
-  document.getElementById('authMessage').textContent='';
- };
- login.addEventListener('click',()=>switchMode('login'),true);signup.addEventListener('click',()=>switchMode('signup'),true);
-});
-</script></body></html>
+setMode(mode);
+if(new URLSearchParams(location.search).has('confirmed'))setMessage('Email confirmed. You can now sign in.','success');
+getClient().then(()=>{if(!message.textContent||message.textContent==='Connecting to secure account service…')setMessage('Secure account service ready.');if(mode==='recovery')return client.auth.getUser().then(({data})=>{$('email').value=data.user?.email||'';});}).catch(error=>setMessage(error.message,'error'));
+})();
+</script>
+</body>
+</html>
