@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initializeAccountLink();
     if (document.querySelector('.event-grid')) await loadCmsEventsPage();
     initializeModals();
+    initializeRevealMotion();
     initializeEventForm();
     
     // Check if we are on the home page with the dynamic slider
@@ -38,6 +39,28 @@ function initializeJidoLoader() {
         // Never trap visitors behind the intro if a remote asset is slow.
         window.setTimeout(dismiss, 2600);
     }
+}
+
+function initializeRevealMotion() {
+    const items = document.querySelectorAll('.section-box, .event-card, .member-card, .tutorial-card, .info-card');
+    if (!items.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        items.forEach(item => item.classList.add('is-visible'));
+        return;
+    }
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    items.forEach((item, index) => {
+        item.setAttribute('data-reveal', '');
+        item.style.transitionDelay = (index % 4) * 70 + 'ms';
+        observer.observe(item);
+    });
 }
 
 function initializeAccountLink() {
