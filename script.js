@@ -217,40 +217,66 @@ async function fetchEventsForSlider() {
     }
 }
 
-// --- Mobile Menu Logic ---
+// --- Accessible, reliable mobile navigation ---
 function initializeMobileMenu() {
     const toggle = document.getElementById('mobile-menu');
     const nav = document.querySelector('.nav-links');
+    const header = toggle?.closest('header');
+    if (!toggle || !nav || !header) return;
 
-    if (toggle && nav) {
-        const setMenuOpen = (open) => {
-            toggle.classList.toggle('active', open);
-            nav.classList.toggle('active', open);
-            toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-            document.body.style.overflow = open ? 'hidden' : '';
-        };
-
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            setMenuOpen(!nav.classList.contains('active'));
-        });
-
-        nav.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => setMenuOpen(false));
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && nav.classList.contains('active')) setMenuOpen(false);
-        });
-
-        document.addEventListener('click', (e) => {
-            if (nav.classList.contains('active') && !nav.contains(e.target) && !toggle.contains(e.target)) {
-                setMenuOpen(false);
-            }
-        });
+    let backdrop = document.querySelector('.mobile-nav-backdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('button');
+        backdrop.type = 'button';
+        backdrop.className = 'mobile-nav-backdrop';
+        backdrop.setAttribute('aria-label', 'Close navigation');
+        backdrop.hidden = true;
+        header.insertAdjacentElement('afterend', backdrop);
     }
+
+    if (!nav.id) nav.id = 'jido-primary-navigation';
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+
+    const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+    const setMenuOpen = (open, restoreFocus = false) => {
+        const shouldOpen = Boolean(open && isMobile());
+        toggle.classList.toggle('active', shouldOpen);
+        nav.classList.toggle('active', shouldOpen);
+        backdrop.hidden = !shouldOpen;
+        document.documentElement.classList.toggle('mobile-menu-open', shouldOpen);
+        document.body.classList.toggle('mobile-menu-open', shouldOpen);
+        toggle.setAttribute('aria-expanded', String(shouldOpen));
+        toggle.setAttribute('aria-label', shouldOpen ? 'Close navigation' : 'Open navigation');
+
+        if (shouldOpen) {
+            const firstLink = nav.querySelector('a[href]');
+            if (firstLink) firstLink.focus({ preventScroll: true });
+        } else if (restoreFocus) {
+            toggle.focus({ preventScroll: true });
+        }
+    };
+
+    toggle.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    backdrop.addEventListener('click', () => setMenuOpen(false, true));
+    nav.addEventListener('click', (event) => {
+        if (event.target.closest('a[href]')) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false, true);
+        }
+    });
+    window.addEventListener('resize', () => {
+        if (!isMobile() && toggle.getAttribute('aria-expanded') === 'true') setMenuOpen(false);
+    });
+
+    setMenuOpen(false);
 }
 
 // --- Slider Logic ---
