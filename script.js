@@ -131,6 +131,9 @@ async function loadCmsEventsPage() {
         items.forEach(event => {
             const card = document.createElement('div');
             card.className = 'event-card cms-event-card';
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-haspopup', 'dialog');
             const images = [event.poster_path, ...(event.gallery_paths || [])].filter(Boolean);
             card.dataset.images = images.map(cmsAsset).join(',');
             const title = document.createElement('span');
@@ -224,6 +227,7 @@ function initializeMobileMenu() {
             toggle.classList.toggle('active', open);
             nav.classList.toggle('active', open);
             toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
             document.body.style.overflow = open ? 'hidden' : '';
         };
 
