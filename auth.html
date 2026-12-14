@@ -57,7 +57,9 @@
     <div class="auth-field"><label for="email">Official Amrita student email</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="your.id@bl.students.amrita.edu"></div>
     <div class="auth-field"><label for="password" id="passwordLabel">Password</label><div class="password-control"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button></div></div>
     <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"><button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show confirm password">Show</button></div></div>
+    <div class="auth-field" id="otpField" hidden><label for="emailOtp">6-digit email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code"></div>
     <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
+    <button id="resendOtp" class="forgot-password" type="button" hidden>Resend code</button>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite">Connecting to secure account service…</div>
     <button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button>
   </form>
@@ -82,18 +84,25 @@ function setMessage(text,type=''){message.textContent=text;message.className='au
 function setMode(next){
   mode=next;
   const signup=next==='signup', recovery=next==='recovery';
+  const verifySignup=next==='verify-signup', verifyRecovery=next==='verify-recovery';
+  const verifying=verifySignup||verifyRecovery, otpStep=verifying;
   $('loginTab').classList.toggle('active',next==='login');
   $('signupTab').classList.toggle('active',signup);
   $('loginTab').setAttribute('aria-pressed',String(next==='login'));
   $('signupTab').setAttribute('aria-pressed',String(signup));
-  $('authTabs').hidden=recovery;
+  $('authTabs').hidden=recovery||verifying;
   $('nameField').hidden=!signup; $('phoneField').hidden=!signup; $('confirmField').hidden=!(signup||recovery);
+  $('otpField').hidden=!otpStep;
+  $('password').closest('.auth-field').hidden=otpStep;
   $('fullName').required=signup; $('phone').required=signup; $('confirmPassword').required=signup||recovery;
+  $('password').required=!otpStep; $('emailOtp').required=otpStep;
   $('passwordLabel').textContent=recovery?'New password':'Password';
   $('password').autocomplete=next==='login'?'current-password':'new-password';
   $('forgotPassword').hidden=next!=='login';
-  submit.innerHTML=(next==='login'?'Sign in':signup?'Create account':'Update password')+' <span>↗</span>';
-  $('authTitle').innerHTML=signup?'Create your <em>JIDO account.</em>':recovery?'Reset your <em>password.</em>':'Enter the <em>control room.</em>';
+  $('resendOtp').hidden=!otpStep;
+  const label=next==='login'?'Sign in':signup?'Create account':recovery?'Update password':verifySignup?'Verify email':'Verify code';
+  submit.innerHTML=label+' <span>↗</span>';
+  $('authTitle').innerHTML=signup?'Create your <em>JIDO account.</em>':recovery?'Reset your <em>password.</em>':verifySignup?'Verify your <em>email.</em>':verifyRecovery?'Enter your <em>reset code.</em>':'Enter the <em>control room.</em>';
   setMessage('');
 }
 function loadScript(src){
@@ -166,7 +175,7 @@ form.addEventListener('submit',async event=>{
     const sb=await getClient();
     if(mode==='signup'){
       const full_name=$('fullName').value.trim(), phone=normalizedPhone($('phone').value.trim());
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:APP_ORIGIN+'/auth.html?confirmed=1'}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
       if(error)throw error;
       if(data.session){
         setMessage('Your account is ready. Opening your profile…','success');
@@ -175,12 +184,25 @@ form.addEventListener('submit',async event=>{
       const existingAccount=Array.isArray(data.user?.identities)&&data.user.identities.length===0;
       if(existingAccount){
         setMode('login');$('email').value=email;
-        setMessage('An account already exists with this email. No new password was created. Use “Forgot password?” to set a fresh password, then sign in.','error');
+        setMessage('An account already exists with this email. Use Forgot password to recover it.','error');
       }else{
-        setMessage('Account created. Check your Amrita inbox and confirm your email. Once confirmed, return here and sign in.','success');
-        form.reset();setMode('login');$('email').value=email;
+        setMode('verify-signup');$('email').value=email;
+        setMessage('Account created. Enter the 6-digit code sent to your Amrita email to activate it.','success');
       }
       return;
+    }
+    if(mode==='verify-signup'||mode==='verify-recovery'){
+      const token=$('emailOtp').value.trim();
+      if(!/^\\d{6}$/.test(token)){setMessage('Enter the 6-digit code from your email.','error');$('emailOtp').focus();return;}
+      const type=mode==='verify-signup'?'email':'recovery';
+      const {data,error}=await sb.auth.verifyOtp({email,token,type});
+      if(error)throw error;
+      if(mode==='verify-signup'){
+        setMessage('Email verified. Opening your JIDO account…','success');
+        location.assign(email===adminEmail?'admin.html':'profile.html');return;
+      }
+      setMode('recovery');$('email').value=email;
+      setMessage('Code verified. Choose a new password.','success');return;
     }
     if(mode==='recovery'){
       const {error}=await sb.auth.updateUser({password});if(error)throw error;
@@ -202,15 +224,32 @@ form.addEventListener('submit',async event=>{
     setMessage(msg,'error');
   }finally{setBusy(false);}
 });
+$('resendOtp').addEventListener('click',async()=>{
+  const email=$('email').value.trim().toLowerCase();
+  $('resendOtp').disabled=true;
+  try{
+    const sb=await getClient();
+    if(mode==='verify-signup'){
+      const {error}=await sb.auth.resend({type:'signup',email});
+      if(error)throw error;
+    }else if(mode==='verify-recovery'){
+      const {error}=await sb.auth.resetPasswordForEmail(email);
+      if(error)throw error;
+    }
+    setMessage('A new code has been requested. Check your inbox and spam folder.','success');
+  }catch(error){setMessage(error.message||'Could not resend the code.','error');}
+  finally{$('resendOtp').disabled=false;}
+});
 $('forgotPassword').addEventListener('click',async()=>{
   const email=$('email').value.trim().toLowerCase();
   if(!validStudentEmail(email)){setMessage('Enter your official Amrita student email first.','error');$('email').focus();return;}
   $('forgotPassword').disabled=true;
   try{
     const sb=await getClient();
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:APP_ORIGIN+'/auth.html?mode=recovery'});
+    const {error}=await sb.auth.resetPasswordForEmail(email);
     if(error)throw error;
-    setMessage('Password reset link sent. Check your Amrita inbox.','success');
+    setMode('verify-recovery');$('email').value=email;
+    setMessage('Password reset code sent. Enter the 6-digit code from your Amrita inbox.','success');
   }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset link.','error');}
   finally{$('forgotPassword').disabled=false;}
 });
