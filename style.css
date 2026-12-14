@@ -1221,7 +1221,7 @@ body.royal-page{background:radial-gradient(ellipse at 12% 10%,rgba(86,108,255,.2
   header nav{gap:12px}
   .nav-links{gap:16px}
 }
-@media(max-width:768px){
+@media(max-width:900px){
   header{z-index:1200}
   header nav{flex-direction:row;align-items:center;gap:10px}
   .menu-toggle{display:flex;order:1;position:relative;z-index:1202}
