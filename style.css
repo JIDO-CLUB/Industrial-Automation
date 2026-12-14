@@ -1881,3 +1881,85 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
   body:not(.royal-page):not(.admin-page) header .nav-links,
   body:not(.royal-page):not(.admin-page) header .menu-toggle .bar { transition: none !important; }
 }
+
+
+/* ==========================================================
+   JIDO FINISHING PASS — mobile performance + refined gold
+   Does not alter the branded entry/loading screen.
+   ========================================================== */
+:root {
+  --accent: #d8b779;
+  --accent-hover: #bd9856;
+  --accent-glow: rgba(216,183,121,.18);
+}
+.btn-primary {
+  background: linear-gradient(135deg,#bd9856,#ead29b);
+  color: #17130c;
+  box-shadow: 0 5px 18px rgba(216,183,121,.16);
+}
+.btn-primary:hover { box-shadow: 0 8px 24px rgba(216,183,121,.24); }
+.nav-links li a:hover,.nav-links li a.active { color: #e5c486; }
+h2::after { background: linear-gradient(90deg,#d8b779,rgba(216,183,121,0)); }
+.section-box,.info-card,.member-card,.event-card {
+  border-color: rgba(216,183,121,.13);
+}
+.member-card:hover,.event-card:hover {
+  border-color: rgba(216,183,121,.55);
+  box-shadow: 0 12px 28px rgba(0,0,0,.22);
+}
+.jido-contact-icon { border-color: rgba(216,183,121,.24); }
+.jido-email:hover,.jido-email:focus-visible {
+  color:#ead29b;border-color:#d8b779;background:rgba(216,183,121,.1);
+  box-shadow:0 0 16px rgba(216,183,121,.18);
+}
+@media (max-width:768px) {
+  body:not(.royal-page):not(.admin-page) header {
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    background:#0b0e11!important;
+  }
+  body:not(.royal-page):not(.admin-page) .mobile-nav-backdrop:not([hidden]) {
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  body:not(.royal-page):not(.admin-page) .nav-links {
+    box-shadow:-12px 0 28px rgba(0,0,0,.38);
+    transition:transform .22s ease,visibility .22s ease!important;
+  }
+  body:not(.royal-page):not(.admin-page) .member-card:hover,
+  body:not(.royal-page):not(.admin-page) .event-card:hover {
+    transform:none;box-shadow:none;
+  }
+  body:not(.royal-page):not(.admin-page) .section-box {
+    box-shadow:0 8px 22px rgba(0,0,0,.14);
+  }
+  body:not(.royal-page):not(.admin-page) .slider-container {
+    box-shadow:0 12px 28px rgba(0,0,0,.25);
+  }
+  body:not(.royal-page):not(.admin-page) .slide,
+  body:not(.royal-page):not(.admin-page) .slide-content {
+    transition:opacity .35s ease!important;
+  }
+}
+@media (max-width:540px) {
+  body:not(.royal-page):not(.admin-page) main { width:calc(100% - 28px); }
+  body:not(.royal-page):not(.admin-page) .section-box {
+    padding:22px 17px;margin-bottom:18px;
+  }
+  body:not(.royal-page):not(.admin-page) .club-info-grid,
+  body:not(.royal-page):not(.admin-page) .member-grid,
+  body:not(.royal-page):not(.admin-page) .event-grid,
+  body:not(.royal-page):not(.admin-page) .software-grid,
+  body:not(.royal-page):not(.admin-page) .tutorial-grid { gap:16px; }
+  body:not(.royal-page):not(.admin-page) .member-details,
+  body:not(.royal-page):not(.admin-page) .event-card-details { padding:19px 18px 20px; }
+  body:not(.royal-page):not(.admin-page) footer p {
+    max-width:34rem;margin:0 auto;line-height:1.65;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:not(.royal-page):not(.admin-page) *,
+  body:not(.royal-page):not(.admin-page) *::before,
+  body:not(.royal-page):not(.admin-page) *::after {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    scroll-behavior:auto!important;transition-duration:.01ms!important;
+  }
+}
