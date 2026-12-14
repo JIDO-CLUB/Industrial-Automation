@@ -1278,3 +1278,42 @@ body:not(.admin-page) .logo img:hover{transform:scale(1.045);filter:drop-shadow(
   body:not(.admin-page) .tutorial-card::after,body:not(.admin-page) .auth-card::after{animation:none}
   body:not(.admin-page) .logo img{transition:none}
 }
+
+
+/* Student Access: restore a strong visual anchor and guarantee tab hit targets */
+.royal-page .auth-card{position:relative;z-index:3}
+.royal-page .auth-tabs{position:relative;z-index:6;isolation:isolate}
+.royal-page .auth-tab{position:relative;z-index:7;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.royal-page .auth-title{
+  display:block;margin:0 0 14px;color:#f4ead8;
+  font:700 clamp(2.45rem,5.2vw,4rem)/1.02 'Playfair Display',Georgia,serif;
+  letter-spacing:-.045em;
+}
+.royal-page .auth-title em{
+  color:#e3c184;font-style:normal;
+  text-shadow:0 0 28px rgba(211,171,99,.14);
+}
+.royal-page .auth-kicker{margin-bottom:18px}
+.royal-page .auth-lead{max-width:470px;margin:0 0 28px;color:#b9b3a7}
+.royal-page .auth-brand{margin-bottom:30px}
+.royal-page .auth-card::before{
+  content:"";position:absolute;inset:12px;border:1px solid rgba(224,190,128,.08);
+  border-radius:14px;pointer-events:none;z-index:-1;
+}
+.royal-page .auth-card::after{pointer-events:none}
+
+/* Brushed-gold gear silhouettes on selected content pages */
+:where(body:has(.home-hero),body:has(.event-grid),body:has(.member-grid),body:has(.tutorial-grid),body:has(.apply-form),body.royal-page)::before{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='5'%3E%3Cpath d='M86 12h28l5 17a73 73 0 0 1 14 6l15-9 20 20-9 15a73 73 0 0 1 6 14l17 5v28l-17 5a73 73 0 0 1-6 14l9 15-20 20-15-9a73 73 0 0 1-14 6l-5 17H86l-5-17a73 73 0 0 1-14-6l-15 9-20-20 9-15a73 73 0 0 1-6-14l-17-5V86l17-5a73 73 0 0 1 6-14l-9-15 20-20 15 9a73 73 0 0 1 14-6z'/%3E%3Ccircle cx='100' cy='100' r='34'/%3E%3Ccircle cx='100' cy='100' r='13'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='5'%3E%3Cpath d='M86 12h28l5 17a73 73 0 0 1 14 6l15-9 20 20-9 15a73 73 0 0 1 6 14l17 5v28l-17 5a73 73 0 0 1-6 14l9 15-20 20-15-9a73 73 0 0 1-14 6l-5 17H86l-5-17a73 73 0 0 1-14-6l-15 9-20-20 9-15a73 73 0 0 1-6-14l-17-5V86l17-5a73 73 0 0 1 6-14l-9-15 20-20 15 9a73 73 0 0 1 14-6z'/%3E%3Ccircle cx='100' cy='100' r='34'/%3E%3Ccircle cx='100' cy='100' r='13'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(rgba(215,183,125,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(215,183,125,.08) 1px,transparent 1px);
+  background-size:250px 250px,155px 155px,58px 58px,58px 58px;
+  background-position:right 7% top 24%,left 7% bottom 12%,0 0,0 0;
+  background-repeat:no-repeat, no-repeat, repeat, repeat;
+}
+@media(max-width:768px){
+ .royal-page .auth-title{font-size:clamp(2.15rem,9vw,3rem)}
+ .royal-page .auth-lead{font-size:.9rem}
+}
