@@ -49,10 +49,6 @@
       showMessage("The JIDO administrator account can log in, but student signups must use an Amrita Bengaluru student email.", "error");
       return;
     }
-    if (email === ADMIN_EMAIL && mode !== "login") {
-      showMessage("The JIDO administrator account can log in, but student signups must use an Amrita Bengaluru student email.", "error");
-      return;
-    }
     const metadata = {};
     if (mode === "signup") {
       const name = $("fullName").value.trim();
