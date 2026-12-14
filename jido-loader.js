@@ -5,8 +5,11 @@
   const minimumDisplay = 1250;
   const fadeDuration = 600;
   const startedAt = performance.now();
+  let dismissalScheduled = false;
 
   const dismiss = () => {
+    if (dismissalScheduled) return;
+    dismissalScheduled = true;
     const wait = Math.max(0, minimumDisplay - (performance.now() - startedAt));
     window.setTimeout(() => {
       loader.classList.add('is-leaving');
