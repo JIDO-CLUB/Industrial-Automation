@@ -49,7 +49,7 @@ function initializeAccountLink() {
 const JIDO_SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
 const JIDO_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
 async function fetchPublishedCmsEvents() {
-    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published&published=eq.true&order=event_date.desc&limit=12', {
+    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=12', {
         headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
     });
     if (!response.ok) throw new Error('Could not load published JIDO events.');
@@ -97,7 +97,15 @@ async function loadCmsEventsPage() {
             const details = document.createElement('div'); details.className = 'event-card-details';
             const h = document.createElement('h3'); h.textContent = event.title;
             const teaser = document.createElement('p'); teaser.textContent = event.event_date ? new Date(event.event_date).toLocaleDateString() + (event.venue ? ' · ' + event.venue : '') : (event.summary || 'Click for details.');
-            details.append(h, teaser); card.append(title, desc, img, details); grid.prepend(card);
+            details.append(h, teaser);
+            if (event.registration_open) {
+                const register = document.createElement('button');
+                register.type = 'button'; register.className = 'cms-register-btn';
+                register.textContent = 'Register for event ↗';
+                register.addEventListener('click', clickEvent => { clickEvent.stopPropagation(); openCmsRegistration(event); });
+                details.appendChild(register);
+            }
+            card.append(title, desc, img, details); grid.prepend(card);
         });
     } catch (error) { console.error('CMS events:', error); }
 }
