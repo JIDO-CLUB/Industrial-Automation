@@ -1489,3 +1489,67 @@ body:not(.admin-page):has(.home-hero)::before,body:not(.admin-page):has(.event-g
 @media (prefers-reduced-motion: reduce) {
   .royal-page .auth-site-header .nav-links { transition:none; }
 }
+
+
+/* JIDO Student Access — refined desktop and mobile experience */
+.royal-page main.auth-shell{
+  width:min(100% - 56px,1240px);max-width:1240px;min-height:calc(100svh - 150px);
+  grid-template-columns:minmax(0,1fr) minmax(430px,.92fr);gap:clamp(34px,6vw,88px);
+  align-items:center;padding:54px 0;
+}
+.auth-showcase{position:relative;min-height:640px;max-height:760px;display:flex;flex-direction:column;justify-content:space-between;padding:28px 10px 18px 0;isolation:isolate}
+.showcase-topline,.showcase-bottom{display:flex;align-items:center;justify-content:space-between;color:#b8aa8d;font:700 .65rem 'DM Sans',sans-serif;letter-spacing:.19em}
+.showcase-live-dot{width:7px;height:7px;border-radius:50%;background:#d7b66f;box-shadow:0 0 13px #d7b66f;display:inline-block;margin-right:9px}
+.showcase-topline{justify-content:flex-start}
+.showcase-visual{height:330px;position:relative;display:grid;place-items:center;margin:10px 0 0}
+.showcase-orbit{position:absolute;border:1px solid rgba(218,184,119,.25);border-radius:50%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg)}
+.orbit-a{width:min(30vw,330px);box-shadow:0 0 80px rgba(201,158,86,.08),inset 0 0 50px rgba(201,158,86,.05)}
+.orbit-b{width:min(23vw,250px);border-style:dashed;transform:translate(-50%,-50%) rotate(35deg)}
+.showcase-core{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#37352e,#111519 70%);border:1px solid rgba(231,197,132,.48);box-shadow:0 0 70px rgba(211,171,99,.16),inset 0 0 28px #000}
+.showcase-core img{width:84px;height:70px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(224,190,128,.25))}
+.showcase-node{position:absolute;padding:8px 12px;border:1px solid rgba(222,190,133,.24);border-radius:6px;background:rgba(14,17,19,.86);color:#dfc18b;font:700 .62rem 'DM Sans';letter-spacing:.16em;box-shadow:0 10px 28px #0005}
+.node-a{left:12%;top:22%}.node-b{right:10%;top:35%}.node-c{left:22%;bottom:17%}
+.showcase-copy>span{color:#c7a66c;font:700 .65rem 'DM Sans';letter-spacing:.24em}
+.showcase-copy h2{display:block;margin:13px 0 15px;font:700 clamp(3rem,5.5vw,5.2rem)/.98 'Playfair Display',serif;letter-spacing:-.055em;color:#f2eadb}
+.showcase-copy h2:after{display:none}
+.showcase-copy h2 em{color:#e0bd7d;font-style:normal}
+.showcase-copy p{max-width:410px;color:#a9a69e;font-size:.94rem;line-height:1.8}
+.showcase-bottom{border-top:1px solid rgba(218,184,119,.17);padding-top:18px;font-size:.58rem}
+.royal-page .auth-card{max-width:560px}
+.password-control{position:relative}
+.password-control input{padding-right:66px!important}
+.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#d4b477;font:700 .68rem 'DM Sans';letter-spacing:.06em;cursor:pointer;padding:8px}
+.password-toggle:hover{color:#f4dfb5}
+.auth-tab{min-height:44px}
+.auth-message{padding:3px 0}
+.royal-page .auth-form input{min-height:50px}
+.royal-page .royal-submit{min-height:54px}
+@media(max-width:900px){
+ .royal-page main.auth-shell{grid-template-columns:minmax(0,1fr);width:min(100% - 36px,560px);padding:36px 0 54px;gap:20px}
+ .auth-showcase{min-height:auto;max-height:none;padding:12px 0 0}
+ .showcase-visual{height:190px;margin:0}
+ .showcase-core{width:88px;height:88px}.showcase-core img{width:62px;height:54px}
+ .showcase-orbit.orbit-a{width:180px}.showcase-orbit.orbit-b{width:138px}
+ .showcase-copy h2{font-size:clamp(2.5rem,9vw,3.5rem);margin:8px 0}
+ .showcase-copy p{font-size:.82rem}
+ .showcase-bottom{display:none}
+ .royal-page .auth-card{max-width:none}
+}
+@media(max-width:768px){
+ .royal-page main.auth-shell{width:100%;padding:22px 16px 38px;gap:12px;min-height:unset}
+ .auth-showcase{padding:8px 4px 10px}
+ .showcase-topline{font-size:.57rem}
+ .showcase-visual{height:142px}
+ .showcase-node{font-size:.52rem;padding:6px 9px}
+ .node-a{left:13%;top:18%}.node-b{right:12%;top:26%}.node-c{left:20%;bottom:12%}
+ .showcase-copy h2{font-size:2.5rem}
+ .showcase-copy p{max-width:100%;margin-bottom:6px}
+ .royal-page .auth-card{padding:26px 21px;border-radius:17px}
+ .royal-page .auth-brand{margin-bottom:20px}
+ .royal-page .auth-card h1{font-size:clamp(2.1rem,9vw,2.8rem)}
+ .royal-page .auth-tabs{gap:24px;margin-bottom:18px}
+ .royal-page .auth-tab{font-size:.82rem}
+ .royal-page .auth-form input{font-size:16px;min-height:50px}
+ .royal-page .auth-foot{margin-top:16px}
+}
+@media(prefers-reduced-motion:reduce){.showcase-orbit{animation:none!important}}
