@@ -1205,3 +1205,8 @@ header .menu-toggle{flex:0 0 auto}
   .royal-page .auth-brand{gap:11px;margin-bottom:24px}
   .royal-page .auth-brand span{font-size:.55rem;letter-spacing:.14em}
 }
+
+/* Consistent two-option account tabs */
+.royal-page .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.royal-page .auth-tab{width:100%;text-align:center;padding:14px 8px}
+.royal-page .auth-tab.active:after{left:14%;right:14%}
