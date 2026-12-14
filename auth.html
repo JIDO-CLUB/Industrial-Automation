@@ -44,7 +44,7 @@ form.addEventListener('submit',async e=>{
   if(mode==='recovery'){
    const {error}=await supabase.auth.updateUser({password});if(error)throw error;
    message.textContent='Password updated. You can now sign in.';message.classList.add('is-success');
-   await supabase.auth.signOut();setMode('login');return;
+   await supabase.auth.signOut();setMode('login');message.textContent='Password updated. You can now sign in.';message.classList.add('is-success');return;
   }
   if(mode==='signup'){
    const full_name=nameInput.value.trim();if(full_name.length<2)throw new Error('Enter your full name.');
