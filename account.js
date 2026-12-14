@@ -25,8 +25,9 @@
     showMessage("");
   }
   function validEmail(email) {
-    return email.toLowerCase() === ADMIN_EMAIL ||
-      /^[a-z0-9._%+-]+@bl\.students\.amrita\.edu$/i.test(email);
+    const normalized = email.trim().toLowerCase();
+    if (normalized === ADMIN_EMAIL) return mode === "login";
+    return /^[a-z0-9._%+-]+@bl\.students\.amrita\.edu$/i.test(normalized);
   }
   function validDob(value) {
     if (!value) return false;
@@ -42,6 +43,10 @@
     const email = $("collegeEmail").value.trim().toLowerCase();
     if (!validEmail(email)) {
       showMessage("Use your Amrita Bengaluru student email ending in @bl.students.amrita.edu.", "error");
+      return;
+    }
+    if (email === ADMIN_EMAIL && mode !== "login") {
+      showMessage("The JIDO administrator account can log in, but student signups must use an Amrita Bengaluru student email.", "error");
       return;
     }
     if (email === ADMIN_EMAIL && mode !== "login") {
