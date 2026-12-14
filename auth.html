@@ -63,7 +63,7 @@
     <div id="authMessage" class="auth-message" role="status" aria-live="polite">Connecting to secure account service…</div>
     <button id="authSubmit" class="royal-submit" type="submit">Sign in <span>↗</span></button>
   </form>
-  <p class="auth-foot">Access is restricted to verified Amrita student email addresses. Email confirmation remains required before first sign-in.</p>
+  <p class="auth-foot">Access is restricted to verified Amrita student email addresses. Verify your email with a one-time code before first sign-in.</p>
 </section>
 </main>
 <footer class="auth-site-footer"><p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p></footer>
@@ -171,7 +171,7 @@ form.addEventListener('submit',async event=>{
     if(password!==confirm){setMessage('The two passwords do not match. Please re-enter them.','error');$('confirmPassword').focus();return;}
   }
   if(mode==='recovery'&&password!==$('confirmPassword').value){setMessage('The two passwords do not match.','error');$('confirmPassword').focus();return;}
-  setBusy(true,mode==='login'?'Signing in':mode==='signup'?'Creating account':'Updating password');
+  setBusy(true,mode==='login'?'Signing in':mode==='signup'?'Creating account':mode==='verify-signup'?'Verifying code':mode==='verify-recovery'?'Verifying code':'Updating password');
   try{
     const sb=await getClient();
     if(mode==='signup'){
@@ -179,8 +179,10 @@ form.addEventListener('submit',async event=>{
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
       if(error)throw error;
       if(data.session){
-        setMessage('Your account is ready. Opening your profile…','success');
-        location.assign(email===adminEmail?'admin.html':'profile.html');return;
+        await sb.auth.signOut();
+        setMode('verify-signup');$('email').value=email;
+        setMessage('Supabase is allowing sign-up without email confirmation. The account was created, but OTP verification is not enabled yet. Enable Confirm email in Supabase, then use Resend code here.','error');
+        return;
       }
       const existingAccount=Array.isArray(data.user?.identities)&&data.user.identities.length===0;
       if(existingAccount){
@@ -199,7 +201,13 @@ form.addEventListener('submit',async event=>{
       const {data,error}=await sb.auth.verifyOtp({email,token,type});
       if(error)throw error;
       if(mode==='verify-signup'){
-        setMessage('Email verified. Opening your JIDO account…','success');
+        let welcomeSent=false;
+        try{
+          const {error:mailError}=await sb.functions.invoke('jido-mailer',{body:{action:'account-notification',event:'signup'}});
+          if(mailError)throw mailError;
+          welcomeSent=true;
+        }catch(mailError){console.warn('JIDO welcome email could not be sent:',mailError);}
+        setMessage(welcomeSent?'Email verified. Your JIDO welcome email is on its way. Opening your account…':'Email verified. Your account is ready, but the welcome email could not be sent. Opening your account…','success');
         location.assign(email===adminEmail?'admin.html':'profile.html');return;
       }
       setMode('recovery');$('email').value=email;
@@ -250,8 +258,8 @@ $('forgotPassword').addEventListener('click',async()=>{
     const {error}=await sb.auth.resetPasswordForEmail(email);
     if(error)throw error;
     setMode('verify-recovery');$('email').value=email;
-    setMessage('Password reset code sent. Enter the 6-digit code from your Amrita inbox.','success');
-  }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset link.','error');}
+    setMessage('If this email belongs to a JIDO account, a six-digit password-reset code has been sent. Check your inbox and spam folder.','success');
+  }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset code.','error');}
   finally{$('forgotPassword').disabled=false;}
 });
 setMode(mode);
