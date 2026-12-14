@@ -102,7 +102,8 @@
       }
       if (error) throw error;
       if (!data.session) {
-        showMessage("Account created, but Supabase is still requiring email confirmation. Turn off Confirm email in Supabase Auth settings, then try again.", "error");
+        showMessage("Your account has been created. Check your university inbox for the JIDO confirmation email and open its confirmation link. You can log in after confirming your email.", "success");
+        $("accountPassword").value = "";
         return;
       }
       $("accountForm").hidden = true;
