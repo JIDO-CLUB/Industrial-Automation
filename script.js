@@ -1,22 +1,23 @@
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
     initializeJidoLoader();
     highlightCurrentPage();
     initializeMobileMenu();
     initializeAccountLink();
-    await loadPublicSiteContent();
-    if (document.querySelector('.event-grid')) await loadCmsEventsPage();
     initializeModals();
     initializeRevealMotion();
     initializeEventForm();
-    
-    // Check if we are on the home page with the dynamic slider
+
+    // These network requests run after all click handlers are installed.
+    // A slow CMS response must never disable navigation or event galleries.
+    loadPublicSiteContent();
+    if (document.querySelector('.event-grid')) loadCmsEventsPage();
+
     if (document.getElementById('dynamic-slider')) {
-        await fetchEventsForSlider(); // Fetch events first
+        fetchEventsForSlider();
     } else {
-        initializeSlider(); // Run normally on other pages
+        initializeSlider();
     }
 });
-
 
 /* Branded entry screen: uses the same jidologo.png shown in the site header. */
 function initializeJidoLoader() {
@@ -34,11 +35,11 @@ function initializeJidoLoader() {
         window.setTimeout(() => loader.remove(), 600);
     };
     if (document.readyState === 'complete') {
-        window.setTimeout(dismiss, 550);
+        window.setTimeout(dismiss, 1550);
     } else {
-        window.addEventListener('load', () => window.setTimeout(dismiss, 350), { once: true });
+        window.addEventListener('load', () => window.setTimeout(dismiss, 1350), { once: true });
         // Never trap visitors behind the intro if a remote asset is slow.
-        window.setTimeout(dismiss, 2600);
+        window.setTimeout(dismiss, 3600);
     }
 }
 
@@ -320,67 +321,114 @@ function initializeModals() {
     const overlay = document.getElementById('eventOverlay');
     const title = document.getElementById('modalTitle');
     const desc = document.getElementById('modalDesc');
-    
+    if (!overlay || !title || !desc) return;
+
     let lightbox = document.getElementById('lightbox');
     if (!lightbox) {
         lightbox = document.createElement('div');
         lightbox.id = 'lightbox';
         lightbox.className = 'lightbox';
-        lightbox.innerHTML = '<span class="lightbox-close">&times;</span><img id="lightbox-img" src="" alt="Full view">';
+        lightbox.setAttribute('role', 'dialog');
+        lightbox.setAttribute('aria-label', 'Event image viewer');
+        lightbox.innerHTML = '<button type="button" class="lightbox-close" aria-label="Close image">&times;</button><img id="lightbox-img" src="" alt="Full view">';
         document.body.appendChild(lightbox);
     }
-    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxImg = lightbox.querySelector('#lightbox-img');
 
-    document.querySelectorAll('.event-card').forEach(card => {
-        card.addEventListener('click', () => {
-            title.innerText = card.querySelector('.hidden-title').innerText;
-            const imagesAttr = card.getAttribute('data-images');
-            
-            let galleryHTML = '';
-            if (imagesAttr && imagesAttr.trim() !== "") {
-                galleryHTML = '<div class="modal-gallery">';
-                imagesAttr.split(',').forEach(src => {
-                    if (src.trim()) {
-                        galleryHTML += `<img src="${src.trim()}" alt="Event" loading="lazy">`;
-                    }
-                });
-                galleryHTML += '</div>';
-            }
+    const openCard = (card) => {
+        const hiddenTitle = card.querySelector('.hidden-title');
+        const hiddenDesc = card.querySelector('.hidden-desc');
+        if (!hiddenTitle || !hiddenDesc) return;
+        title.textContent = hiddenTitle.textContent.trim();
+        desc.replaceChildren();
 
-            desc.innerHTML = galleryHTML + card.querySelector('.hidden-desc').innerHTML;
-            
-            overlay.classList.add('open');
-            document.body.style.overflow = 'hidden'; 
-        });
+        const imagesAttr = card.getAttribute('data-images') || '';
+        const imagePaths = imagesAttr.split(',').map(src => src.trim()).filter(Boolean);
+        if (imagePaths.length) {
+            const gallery = document.createElement('div');
+            gallery.className = 'modal-gallery';
+            imagePaths.forEach((src, index) => {
+                const image = document.createElement('img');
+                image.src = src;
+                image.alt = title.textContent + ' — image ' + (index + 1);
+                image.loading = 'lazy';
+                image.tabIndex = 0;
+                gallery.appendChild(image);
+            });
+            desc.appendChild(gallery);
+        }
+        const description = hiddenDesc.cloneNode(true);
+        description.style.display = 'block';
+        desc.appendChild(description);
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const close = overlay.querySelector('.modal-close');
+        if (close) close.focus();
+    };
+
+    const closeModal = () => {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    };
+    const closeLightbox = () => {
+        lightbox.classList.remove('open');
+        lightboxImg.removeAttribute('src');
+    };
+
+    // Delegation also covers event cards loaded later from the CMS.
+    document.addEventListener('click', (event) => {
+        const galleryImage = event.target.closest('.modal-gallery img');
+        if (galleryImage) {
+            lightboxImg.src = galleryImage.src;
+            lightbox.classList.add('open');
+            return;
+        }
+        if (event.target.closest('.lightbox-close')) {
+            closeLightbox();
+            return;
+        }
+        if (event.target === lightbox) {
+            closeLightbox();
+            return;
+        }
+        const closeButton = event.target.closest('.modal-close');
+        if (closeButton) {
+            closeModal();
+            return;
+        }
+        if (event.target === overlay) {
+            closeModal();
+            return;
+        }
+        const card = event.target.closest('.event-card');
+        if (card && !event.target.closest('a,button')) openCard(card);
     });
 
-    document.addEventListener('click', (e) => {
-        if (e.target.matches('.modal-gallery img')) {
-            lightboxImg.src = e.target.src;
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            if (lightbox.classList.contains('open')) closeLightbox();
+            else if (overlay.classList.contains('open')) closeModal();
+            return;
+        }
+        const card = event.target.closest?.('.event-card');
+        if (card && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            openCard(card);
+        }
+        const image = event.target.closest?.('.modal-gallery img');
+        if (image && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            lightboxImg.src = image.src;
             lightbox.classList.add('open');
         }
     });
 
-    const modalClose = document.querySelector('.modal-close');
-    if (modalClose) {
-        modalClose.addEventListener('click', (e) => {
-            e.stopPropagation(); 
-            overlay.classList.remove('open');
-            document.body.style.overflow = '';
-        });
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-                overlay.classList.remove('open');
-                document.body.style.overflow = '';
-            }
-        });
-    }
-
-    lightbox.querySelector('.lightbox-close').addEventListener('click', () => {
-        lightbox.classList.remove('open');
+    document.querySelectorAll('.event-card').forEach(card => {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-haspopup', 'dialog');
     });
 }
 
