@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeAccountLink();
     initializeModals();
     initializeEventForm();
+    optimizeNonCriticalImages();
 
     // These network requests run after all click handlers are installed.
     // A slow CMS response must never disable navigation or event galleries.
@@ -119,57 +120,73 @@ function highlightCurrentPage() {
 // --- Dynamic Fetch Logic for Home Page Slider ---
 async function fetchEventsForSlider() {
     const sliderContainer = document.getElementById('dynamic-slider');
+    if (!sliderContainer) return;
     const controlsContainer = sliderContainer.querySelector('.slider-controls');
-    
     try {
-        // 1. Fetch the events.html page
-        const response = await fetch('events.html');
-        if (!response.ok) throw new Error('Network response was not ok');
-        const htmlText = await response.text();
+        // Use the existing structured CMS endpoint instead of downloading and
+        // parsing the complete events page just to populate the homepage.
+        const events = await fetchPublishedCmsEvents();
+        const recentEvents = events.slice(0, 5);
+        const fragment = document.createDocumentFragment();
 
-        // 2. Parse the HTML to extract event cards
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(htmlText, 'text/html');
-        const eventCards = doc.querySelectorAll('.event-card');
-
-        // 3. Clear existing slides (keep controls)
-        sliderContainer.innerHTML = '';
-        
-        // Let's show the first 5 events in the slider
-        const recentEvents = Array.from(eventCards).slice(0, 5);
-
-        // 4. Build new slides based on the fetched events
-        recentEvents.forEach((card, index) => {
-            const title = card.querySelector('.hidden-title').innerText;
-            const imgSrc = card.querySelector('.card-img-top').getAttribute('src');
-            
-            let rawDesc = card.querySelector('.hidden-desc p:nth-of-type(2)')?.innerText || "Join us for this exciting JIDO event.";
-            let shortDesc = rawDesc.length > 100 ? rawDesc.substring(0, 100) + '...' : rawDesc;
-
+        recentEvents.forEach((event, index) => {
             const slide = document.createElement('div');
-            slide.className = `slide ${index === 0 ? 'active' : ''}`;
-            slide.innerHTML = `
-                <img src="${imgSrc}" alt="${title}" class="slide-image" loading="${index === 0 ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${index === 0 ? 'high' : 'low'}">
-                <div class="slide-overlay"></div>
-                <div class="slide-content">
-                    <h3>${title}</h3>
-                    <p>${shortDesc}</p>
-                </div>
-            `;
-            sliderContainer.appendChild(slide);
+            slide.className = 'slide' + (index === 0 ? ' active' : '');
+            if (event.poster_path) {
+                const image = document.createElement('img');
+                image.className = 'slide-image';
+                image.src = cmsAsset(event.poster_path);
+                image.alt = event.title || 'JIDO event';
+                image.loading = index === 0 ? 'eager' : 'lazy';
+                image.decoding = 'async';
+                if (index === 0) image.fetchPriority = 'high';
+                slide.appendChild(image);
+            }
+            const overlay = document.createElement('div');
+            overlay.className = 'slide-overlay';
+            const content = document.createElement('div');
+            content.className = 'slide-content';
+            const heading = document.createElement('h3');
+            heading.textContent = event.title || 'JIDO';
+            const summary = document.createElement('p');
+            const rawSummary = event.summary || event.description || 'Explore the latest from JIDO.';
+            summary.textContent = rawSummary.length > 130 ? rawSummary.slice(0, 127) + '…' : rawSummary;
+            content.append(heading, summary);
+            slide.append(overlay, content);
+            fragment.appendChild(slide);
         });
 
-        // 5. Re-add controls and start the slider mechanics
-        sliderContainer.appendChild(controlsContainer);
-        initializeSlider();
-
+        if (recentEvents.length) {
+            sliderContainer.replaceChildren(fragment);
+            if (controlsContainer) sliderContainer.appendChild(controlsContainer);
+            initializeSlider();
+        } else {
+            const empty = document.createElement('div');
+            empty.className = 'slide active';
+            const content = document.createElement('div');
+            content.className = 'slide-content';
+            const heading = document.createElement('h3');
+            heading.textContent = 'Engineering in motion.';
+            content.appendChild(heading);
+            empty.appendChild(content);
+            sliderContainer.replaceChildren(empty);
+        }
     } catch (error) {
-        console.error('Error fetching events:', error);
-        sliderContainer.innerHTML = '<div style="color:white; text-align:center; padding: 100px 20px;"><h3>Unable to load events.</h3><p>Make sure you are running a local server (like VS Code Live Server).</p></div>';
+        console.error('Error loading JIDO slider:', error);
+        // Preserve the page if the CMS is temporarily unavailable.
+        initializeSlider();
     }
 }
 
-// --- Accessible, reliable mobile navigation ---
+function optimizeNonCriticalImages() {
+    document.querySelectorAll('img').forEach((image) => {
+        if (image.closest('#jido-entry-loader')) return;
+        if (image.closest('.slider-container') && image.classList.contains('slide-image')) return;
+        if (!image.hasAttribute('loading')) image.loading = 'lazy';
+        image.decoding = 'async';
+    });
+}
+
 function initializeMobileMenu() {
     const toggle = document.getElementById('mobile-menu');
     const nav = document.querySelector('.nav-links');
