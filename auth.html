@@ -15,7 +15,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const supabase=window.supabase?.createClient(SB_URL,SB_KEY);
 const form=document.getElementById('authForm'),message=document.getElementById('authMessage'),submit=document.getElementById('authSubmit'),nameInput=document.getElementById('fullName'),passwordInput=document.getElementById('password');
 let mode=new URLSearchParams(location.search).get('mode')==='recovery'?'recovery':'login';
-const emailPattern=/^bl\\.[a-z0-9]{2}\\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\\.students\\.amrita\\.edu$/i;
+const emailPattern=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i;
 function setMode(next){
  mode=next;
  document.getElementById('loginTab').classList.toggle('active',mode==='login');
