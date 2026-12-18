@@ -37,10 +37,19 @@ function note(text,type=''){msg.textContent=text;msg.className='auth-message'+(t
 function load(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load secure account service.'));document.head.appendChild(s);});}
 try{
  if(!window.supabase?.createClient){try{await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1');}catch(e){await load('https://unpkg.com/@supabase/supabase-js@2.49.1');}}
- const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
  const {data:{session}}=await sb.auth.getSession();
  if(!session){location.replace('auth.html');return;}
  const {data:{user},error}=await sb.auth.getUser();if(error||!user){location.replace('auth.html');return;}
+ if(user.email?.toLowerCase()==='bl.sc.u4aie25038@bl.students.amrita.edu'&&(user.email_confirmed_at||user.confirmed_at)){
+  const nav=$('account-navigation');
+  if(nav&&!nav.querySelector('[data-jido-admin]')){
+   const adminItem=document.createElement('li');
+   adminItem.innerHTML='<a href="admin.html" data-jido-admin>Command Centre ↗</a>';
+   const accountItem=nav.querySelector('[data-jido-account]');
+   nav.insertBefore(adminItem,accountItem?.closest('li')||null);
+  }
+ }
  const {data:memberProfile,error:memberProfileError}=await sb.from('jido_member_profiles')
   .select('email,full_name,phone').eq('user_id',user.id).maybeSingle();
  if(memberProfileError)throw new Error('Your member profile could not be loaded: '+memberProfileError.message);
