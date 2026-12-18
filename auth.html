@@ -131,6 +131,7 @@ async function getClient(){
   return libraryPromise;
 }
 function validStudentEmail(email){return emailPattern.test(email);}
+function authRedirectUrl(purpose){return `${APP_ORIGIN}/auth.html?mode=${encodeURIComponent(purpose)}`;}
 function normalizedPhone(value){return value.replace(/[\s()-]/g,'');}
 function startResendCooldown(seconds=60){
   const button=$('resendOtp');
@@ -195,7 +196,7 @@ form.addEventListener('submit',async event=>{
     const sb=await getClient();
     if(mode==='signup'){
       const full_name=$('fullName').value.trim(), phone=normalizedPhone($('phone').value.trim());
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone}}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:authRedirectUrl('login')}});
       if(error)throw error;
       if(data.session){
         await sb.auth.signOut();
@@ -251,14 +252,16 @@ form.addEventListener('submit',async event=>{
     }
     const {data,error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
-    if(!data.user?.email_confirmed_at)throw new Error('Confirm your email before signing in.');
+    const confirmedUser=data.user;
+    if(!confirmedUser)throw new Error('Supabase did not return a signed-in user. Please try again.');
+    if(!(confirmedUser.email_confirmed_at||confirmedUser.confirmed_at))throw new Error('Confirm your email before signing in. If you have not received the code, use Resend code and check Junk / Spam.');
     setMessage('Signed in successfully. Opening your profile…','success');
     location.assign(email===adminEmail?'admin.html':'profile.html');
   }catch(error){
     console.error('JIDO authentication:',error);
     let msg=error?.message||'Authentication could not be completed.';
     if(mode==='login'&&error?.code==='invalid_credentials'){
-      msg='Email or password was not accepted. Choose “Forgot password?” to receive a password-reset code, or “Sign in with an email code” to sign in without your password. Check your Inbox and Junk / Spam folder.';
+      msg=email===adminEmail?'The designated JIDO admin email has no account registered in this Supabase project yet. Use Create account with this exact email, complete verification, and then sign in with the password you created.':'Email or password was not accepted. Use “Forgot password?” to reset it, or “Sign in with an email code” to sign in without your password. Check your Inbox and Junk / Spam folder.';
     }
     setMessage(msg,'error');
   }finally{setBusy(false);}
@@ -272,10 +275,10 @@ $('resendOtp').addEventListener('click',async()=>{
       const {error}=await sb.auth.resend({type:'signup',email});
       if(error)throw error;
     }else if(mode==='verify-recovery'){
-      const {error}=await sb.auth.resetPasswordForEmail(email);
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl('recovery')});
       if(error)throw error;
     }else if(mode==='verify-login'){
-      const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+      const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:authRedirectUrl('login')}});
       if(error)throw error;
     }
     startResendCooldown();
@@ -289,7 +292,7 @@ $('forgotPassword').addEventListener('click',async()=>{
   $('forgotPassword').disabled=true;
   try{
     const sb=await getClient();
-    const {error}=await sb.auth.resetPasswordForEmail(email);
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl('recovery')});
     if(error)throw error;
     setMode('verify-recovery');$('email').value=email;
     startResendCooldown();
@@ -303,19 +306,56 @@ $('loginWithOtp').addEventListener('click',async()=>{
   const button=$('loginWithOtp');button.disabled=true;
   try{
     const sb=await getClient();
-    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:authRedirectUrl('login')}});
     if(error)throw error;
     setMode('verify-login');$('email').value=email;
     startResendCooldown();
-    setMessage('A sign-in code has been sent. Check your Inbox and Junk / Spam folder.','success');
+    setMessage('A sign-in code or secure sign-in link has been sent. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){
     console.error('JIDO email-code sign-in:',error);
     setMessage(error.message||'Could not send a sign-in code.','error');
   }finally{button.disabled=false;}
 });
 setMode(mode);
-if(new URLSearchParams(location.search).has('confirmed'))setMessage('Email confirmed. You can now sign in.','success');
-getClient().then(()=>{if(!message.textContent||message.textContent==='Connecting to secure account service…')setMessage('Secure account service ready.');if(mode==='recovery')return client.auth.getUser().then(({data})=>{$('email').value=data.user?.email||'';});}).catch(error=>setMessage(error.message,'error'));
+(async function initializeAuthPage(){
+  const params=new URLSearchParams(location.search);
+  const callbackMode=params.get('mode');
+  try{
+    const sb=await getClient();
+    const {data:{session},error:sessionError}=await sb.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(callbackMode==='recovery'){
+      if(!session)throw new Error('This password-reset link is missing or has expired. Return to Sign in and request a new reset email.');
+      const {data:{user},error:userError}=await sb.auth.getUser();
+      if(userError||!user)throw new Error('The password-reset session could not be verified. Request a new reset email.');
+      if(!user.email)throw new Error('The password-reset session has no verified email address.');
+      $('email').value=user.email.toLowerCase();
+      recoveryVerified=true;
+      setMode('recovery');
+      setMessage('Your secure reset link is verified. Choose a new password below.','success');
+    }else if(callbackMode==='login'){
+      if(!session)throw new Error('The sign-in link did not create a session. Request a fresh email code or link.');
+      const {data:{user},error:userError}=await sb.auth.getUser();
+      if(userError||!user?.email)throw new Error('The sign-in link could not be verified. Request a new one.');
+      if(!(user.email_confirmed_at||user.confirmed_at))throw new Error('Confirm your student email before signing in.');
+      const signedInEmail=user.email.toLowerCase();
+      setMessage('Secure sign-in confirmed. Opening your JIDO account…','success');
+      location.replace(signedInEmail===adminEmail?'admin.html':'profile.html');
+      return;
+    }else if(params.has('confirmed')){
+      setMessage('Email confirmed. You can now sign in.','success');
+    }else{
+      setMessage('Secure account service ready.','success');
+    }
+  }catch(error){
+    console.error('JIDO auth callback:',error);
+    setMessage(error.message||'Could not initialize the secure account flow.','error');
+  }finally{
+    if(callbackMode==='recovery'||callbackMode==='login'){
+      history.replaceState({},document.title,location.pathname);
+    }
+  }
+})();
 })();
 </script>
 </body>
