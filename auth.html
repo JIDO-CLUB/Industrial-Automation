@@ -59,7 +59,7 @@
     <div class="auth-field"><label for="email">Official Amrita student email</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="your.id@bl.students.amrita.edu"></div>
     <div class="auth-field"><label for="password" id="passwordLabel">Password</label><div class="password-control"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button></div></div>
     <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"><button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show confirm password">Show</button></div></div>
-    <div class="auth-field" id="otpField" hidden><label for="emailOtp">8-digit email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter the 8-digit code"></div>
+    <div class="auth-field" id="otpField" hidden><label for="emailOtp">Email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="Enter the code from your email"></div>
     <p class="otp-delivery-note" id="otpDeliveryNote" hidden><strong>Didn’t receive your code?</strong> Check your email Inbox and also your <strong>Junk / Spam</strong> folder. Automated verification emails can sometimes be filtered there.</p>
     <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
     <button id="loginWithOtp" class="forgot-password" type="button">Sign in with an email code</button>
@@ -79,7 +79,7 @@ const APP_ORIGIN='https://jido-industrialautomation.vercel.app';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
 const $=id=>document.getElementById(id);
 const form=$('authForm'), message=$('authMessage'), submit=$('authSubmit');
-let mode=new URLSearchParams(location.search).get('mode')==='recovery'?'recovery':'login';
+let mode='login', recoveryVerified=false;
 let client=null, libraryPromise=null;
 const adminEmail='bl.sc.u4aie25038@bl.students.amrita.edu';
 const emailPattern=/^[^\s@]+@bl\.students\.amrita\.edu$/i;
@@ -137,7 +137,7 @@ function setBusy(busy,label){
   const idleLabel=mode==='login'?'Sign in':mode==='signup'?'Create account':mode==='recovery'?'Update password':mode==='verify-signup'?'Verify email':mode==='verify-login'?'Verify sign-in':'Verify code';
   submit.innerHTML=busy?label+'…':idleLabel+' <span>↗</span>';
 }
-$('emailOtp').addEventListener('input',()=>{ $('emailOtp').value=$('emailOtp').value.replace(/\D/g,'').slice(0,8); });
+$('emailOtp').addEventListener('input',()=>{ $('emailOtp').value=$('emailOtp').value.replace(/\D/g,'').slice(0,10); });
 document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{
   const field=$(button.dataset.togglePassword),show=field.type==='password';
   field.type=show?'text':'password';button.textContent=show?'Hide':'Show';
@@ -202,11 +202,11 @@ form.addEventListener('submit',async event=>{
     }
     if(mode==='verify-signup'||mode==='verify-recovery'||mode==='verify-login'){
       const token=$('emailOtp').value.trim();
-      if(!/^\d{8}$/.test(token)){setMessage('Enter the 8-digit code from your email.','error');$('emailOtp').focus();return;}
+      if(!/^\d{6,10}$/.test(token)){setMessage('Enter the numeric verification code from your email.','error');$('emailOtp').focus();return;}
       const type=mode==='verify-recovery'?'recovery':'email';
       const {data,error}=await sb.auth.verifyOtp({email,token,type});
       if(error)throw error;
-      if(!data?.user||!data?.session){throw new Error('The code was not verified by Supabase. Please request a new code and try again.');}
+      if(!data?.user||!data?.session||data.user.email?.toLowerCase()!==email){throw new Error('Supabase did not verify this code for the entered email. Request a new code and try again.');}
       if(mode==='verify-signup'){
         let welcomeSent=false;
         try{
@@ -218,6 +218,7 @@ form.addEventListener('submit',async event=>{
         location.assign(email===adminEmail?'admin.html':'profile.html');return;
       }
       if(mode==='verify-recovery'){
+        recoveryVerified=true;
         setMode('recovery');$('email').value=email;
         setMessage('Code verified. Choose a new password.','success');return;
       }
@@ -225,7 +226,11 @@ form.addEventListener('submit',async event=>{
       location.assign(email===adminEmail?'admin.html':'profile.html');return;
     }
     if(mode==='recovery'){
+      if(!recoveryVerified)throw new Error('Verify the password-reset code before choosing a new password.');
+      const {data:{user:recoveryUser},error:userError}=await sb.auth.getUser();
+      if(userError||!recoveryUser||recoveryUser.email?.toLowerCase()!==email)throw new Error('The recovery session does not match this email. Request a new reset code.');
       const {error}=await sb.auth.updateUser({password});if(error)throw error;
+      recoveryVerified=false;
       await sb.auth.signOut();
       setMode('login');$('email').value=email;
       setMessage('Password updated successfully. Sign in with your new password.','success');return;
@@ -239,7 +244,7 @@ form.addEventListener('submit',async event=>{
     console.error('JIDO authentication:',error);
     let msg=error?.message||'Authentication could not be completed.';
     if(mode==='login'&&error?.code==='invalid_credentials'){
-      msg='Email or password was not accepted. If you just created this account or never set a working password, choose “Forgot password?” to receive a secure 8-digit reset code. Check your Inbox and Junk / Spam folder.';
+      msg='Email or password was not accepted. Choose “Forgot password?” to receive a password-reset code, or “Sign in with an email code” to sign in without your password. Check your Inbox and Junk / Spam folder.';
     }
     setMessage(msg,'error');
   }finally{setBusy(false);}
@@ -259,7 +264,7 @@ $('resendOtp').addEventListener('click',async()=>{
       const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
       if(error)throw error;
     }
-    setMessage('A new 8-digit code has been requested. Check your Inbox and Junk / Spam folder.','success');
+    setMessage('A new verification code has been requested. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){setMessage(error.message||'Could not resend the code.','error');}
   finally{$('resendOtp').disabled=false;}
 });
@@ -272,7 +277,7 @@ $('forgotPassword').addEventListener('click',async()=>{
     const {error}=await sb.auth.resetPasswordForEmail(email);
     if(error)throw error;
     setMode('verify-recovery');$('email').value=email;
-    setMessage('If this email belongs to a JIDO account, an 8-digit reset code has been sent. Check your Inbox and Junk / Spam folder.','success');
+    setMessage('If this email belongs to a JIDO account, a password-reset code has been sent. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){console.error('JIDO password recovery:',error);setMessage(error.message||'Could not send the reset code.','error');}
   finally{$('forgotPassword').disabled=false;}
 });
