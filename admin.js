@@ -13,8 +13,9 @@ $('eventTitle').addEventListener('input',()=>{if(!$('eventId').value)$('eventSlu
 $('eventPoster').onchange=()=>{const f=$('eventPoster').files[0];if(f)$('posterPreview').innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="Poster preview">';};
 async function optimizeEventImage(file){
  if(file.size<=400*1024||typeof createImageBitmap!=='function')return file;
- const bitmap=await createImageBitmap(file);
+ let bitmap=null;
  try{
+  bitmap=await createImageBitmap(file);
   const maxEdge=1800,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(bitmap.width*scale));
@@ -26,7 +27,10 @@ async function optimizeEventImage(file){
   if(!blob||blob.type!=='image/webp'||blob.size>=file.size)return file;
   const stem=file.name.replace(/\.[^.]+$/,'');
   return new File([blob],stem+'.webp',{type:'image/webp',lastModified:Date.now()});
- }finally{if(typeof bitmap.close==='function')bitmap.close();}
+ }catch(error){
+  console.warn('JIDO image optimization skipped; uploading the original image.',error);
+  return file;
+ }finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();}
 }
 async function upload(file,prefix){
  if(!file)return null;
