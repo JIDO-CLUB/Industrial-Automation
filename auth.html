@@ -131,7 +131,16 @@ async function getClient(){
   return libraryPromise;
 }
 function validStudentEmail(email){return emailPattern.test(email);}
-function authRedirectUrl(purpose){return `${APP_ORIGIN}/auth.html?mode=${encodeURIComponent(purpose)}`;}
+function authDestination(email){
+  const requested=new URLSearchParams(location.search).get('next');
+  if(requested==='apply.html')return 'apply.html';
+  return email===adminEmail?'admin.html':'profile.html';
+}
+function authRedirectUrl(purpose){
+  const query=new URLSearchParams({mode:purpose});
+  if(new URLSearchParams(location.search).get('next')==='apply.html')query.set('next','apply.html');
+  return `${APP_ORIGIN}/auth.html?${query.toString()}`;
+}
 function normalizedPhone(value){return value.replace(/[\s()-]/g,'');}
 function startResendCooldown(seconds=60){
   const button=$('resendOtp');
@@ -230,7 +239,7 @@ form.addEventListener('submit',async event=>{
           welcomeSent=true;
         }catch(mailError){console.warn('JIDO welcome email could not be sent:',mailError);}
         setMessage(welcomeSent?'Email verified. Your JIDO welcome email is on its way. Opening your account…':'Email verified. Your account is ready, but the welcome email could not be sent. Opening your account…','success');
-        location.assign(email===adminEmail?'admin.html':'profile.html');return;
+        location.assign(authDestination(email));return;
       }
       if(mode==='verify-recovery'){
         recoveryVerified=true;
@@ -238,7 +247,7 @@ form.addEventListener('submit',async event=>{
         setMessage('Code verified. Choose a new password.','success');return;
       }
       setMessage('Email code verified. Opening your JIDO account…','success');
-      location.assign(email===adminEmail?'admin.html':'profile.html');return;
+      location.assign(authDestination(email));return;
     }
     if(mode==='recovery'){
       if(!recoveryVerified)throw new Error('Verify the password-reset code before choosing a new password.');
@@ -256,7 +265,7 @@ form.addEventListener('submit',async event=>{
     if(!confirmedUser)throw new Error('Supabase did not return a signed-in user. Please try again.');
     if(!(confirmedUser.email_confirmed_at||confirmedUser.confirmed_at))throw new Error('Confirm your email before signing in. If you have not received the code, use Resend code and check Junk / Spam.');
     setMessage('Signed in successfully. Opening your profile…','success');
-    location.assign(email===adminEmail?'admin.html':'profile.html');
+    location.assign(authDestination(email));
   }catch(error){
     console.error('JIDO authentication:',error);
     let msg=error?.message||'Authentication could not be completed.';
@@ -342,7 +351,7 @@ setMode(mode);
       if(!(user.email_confirmed_at||user.confirmed_at))throw new Error('Confirm your student email before signing in.');
       const signedInEmail=user.email.toLowerCase();
       setMessage('Secure sign-in confirmed. Opening your JIDO account…','success');
-      location.replace(signedInEmail===adminEmail?'admin.html':'profile.html');
+      location.replace(authDestination(signedInEmail));
       return;
     }else if(params.has('admin')){
       setMessage('JIDO Command Centre access: sign in with the designated admin email. If it has not been registered in this Supabase project yet, use Create account with that exact address, verify it, then sign in.','success');
