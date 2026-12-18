@@ -411,7 +411,7 @@ function initializeApplyEventButtons() {
    const button=document.createElement('button');
    button.type='button';
    button.className='apply-event-button'+(isOpen?'':' is-closed-button');
-   button.disabled=!(isOpen||isScheduled);
+   button.disabled=!isOpen;
    if(isScheduled)button.classList.add('is-countdown-button');
    const buttonLabel=document.createElement('span');
    buttonLabel.textContent=isOpen?'Apply now':isScheduled?'Opens soon':'Applications closed';
@@ -445,7 +445,8 @@ function updateJidoApplyCountdowns(){
   const target=Number(counter.dataset.opensAt),remaining=target-Date.now();
   const card=counter.closest('.apply-event-card'),badge=counter.closest('.apply-event-status'),button=card?.querySelector('.apply-event-button');
   if(!card||!badge||!button)return;
-  if(remaining<=0){badge.classList.remove('is-closed');badge.classList.add('is-open');badge.childNodes[0].textContent='APPLICATIONS OPEN';counter.remove();button.disabled=false;button.classList.remove('is-countdown-button','is-closed-button');const label=button.querySelector('span');if(label)label.textContent='Apply now';return;}\n  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
+  if(remaining<=0){badge.classList.remove('is-closed');badge.classList.add('is-open');badge.childNodes[0].textContent='APPLICATIONS OPEN';counter.remove();button.disabled=false;button.classList.remove('is-countdown-button','is-closed-button');const label=button.querySelector('span');if(label)label.textContent='Apply now';return;}
+  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
   counter.textContent=(days?days+'d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
  });
 }
