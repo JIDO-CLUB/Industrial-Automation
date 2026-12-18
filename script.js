@@ -49,60 +49,190 @@ async function fetchPublishedCmsEvents() {
     return response.json();
 }
 
-function openCmsRegistration(event) {
- if(!event||event.published!==true||event.registration_open!==true)return;
- let modal=document.getElementById('cmsRegistrationModal');
- if(!modal){
-  modal=document.createElement('div');modal.id='cmsRegistrationModal';modal.className='cms-registration-modal';
-  modal.innerHTML='<div class="cms-registration-panel" role="dialog" aria-modal="true" aria-labelledby="cmsRegistrationTitle"><button type="button" class="cms-reg-close" aria-label="Close registration">×</button><span class="cms-reg-kicker">JIDO / EVENT ACCESS</span><h2 id="cmsRegistrationTitle">Apply for this event</h2><p id="cmsRegistrationIntro" class="cms-reg-intro"></p><form id="cmsRegistrationForm"><div id="cmsRegistrationFields"></div><label class="cms-reg-email-label">Official Amrita student email<input name="email" type="email" autocomplete="email" required placeholder="bl.xx.u4xxx2xxxx@bl.students.amrita.edu"></label><button class="cms-reg-submit" type="submit">Submit registration ↗</button><p id="cmsRegistrationMessage" role="status" aria-live="polite"></p></form></div>';
-  document.body.appendChild(modal);
-  modal.querySelector('.cms-reg-close').onclick=()=>modal.classList.remove('open');
-  modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open');};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
- }
- modal.querySelector('#cmsRegistrationTitle').textContent='Apply for '+event.title;
- modal.querySelector('#cmsRegistrationIntro').textContent=[event.summary,event.venue,event.event_date?new Date(event.event_date).toLocaleString():null].filter(Boolean).join(' · ');
- const fields=Array.isArray(event.form_fields)?event.form_fields:[];
- const safeFields=fields.filter(field=>field&&typeof field==='object').map((field,index)=>{
-  const candidate=String(field.id||'field_'+(index+1));
-  return {...field,id:/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(candidate)&&candidate!=='email'?candidate:'field_'+(index+1)};
- });
- if(!safeFields.some(field=>field.id==='full_name'||field.id==='name'))safeFields.unshift({id:'full_name',label:'Full name',type:'text',required:true});
- const wrap=modal.querySelector('#cmsRegistrationFields');wrap.replaceChildren();
- safeFields.forEach((field,index)=>{
-  const label=document.createElement('label');label.textContent=field.label||('Field '+(index+1));
-  const allowedTypes=['text','tel','number','email','url','date'];
-  const fieldType=allowedTypes.includes(String(field.type||'').toLowerCase())?String(field.type).toLowerCase():'text';
-  const input=document.createElement('input');input.type=field.id==='phone'?'tel':fieldType;input.name=field.id;input.required=field.required!==false;input.maxLength=240;
-  input.autocomplete=field.id==='full_name'||field.id==='name'?'name':field.id==='phone'?'tel':'off';
-  if(field.id==='phone')input.placeholder='10-digit mobile number';
-  label.appendChild(input);wrap.appendChild(label);
- });
- const msg=modal.querySelector('#cmsRegistrationMessage');msg.textContent='';msg.className='';
- const form=modal.querySelector('#cmsRegistrationForm');form.reset();modal.classList.add('open');
- form.onsubmit=async e=>{
-  e.preventDefault();const button=form.querySelector('button[type="submit"]');
-  const data=Object.fromEntries(new FormData(form).entries()),email=String(data.email||'').trim().toLowerCase();
-  const valid=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i.test(email);
-  if(!valid){msg.textContent='Use your official Amrita student email in the required student ID format.';msg.className='is-error';return;}
-  const name=String(data.full_name||data.name||'').trim();
-  if(name.length<2){msg.textContent='Please enter your full name.';msg.className='is-error';return;}
-  delete data.email;button.disabled=true;button.textContent='Submitting…';msg.textContent='';
-  try{
-   const response=await fetch(JIDO_SUPABASE_URL+'/rest/v1/jido_event_registrations',{method:'POST',headers:{apikey:JIDO_PUBLIC_KEY,Authorization:'Bearer '+JIDO_PUBLIC_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({event_id:event.id,full_name:name,email,phone:String(data.phone||''),answers:data})});
-   if(!response.ok){
-    const err=await response.json().catch(()=>({}));
-    if(err.code==='23505'||response.status===409)throw new Error('This student email is already registered for this event.');
-    if(err.code==='23514')throw new Error('Use your official Amrita student email in the required student ID format.');
-    if(response.status===401||response.status===403)throw new Error('Registration is not available for this event right now. Please refresh the page or contact JIDO.');
-    throw new Error(err.message||'Registration could not be submitted. Please try again.');
-   }
-   msg.textContent='Registration received. Thank you — JIDO will be in touch.';msg.className='is-success';form.reset();
-  }catch(err){msg.textContent=err.message||'Could not submit registration.';msg.className='is-error';}
-  finally{button.disabled=false;button.textContent='Submit registration ↗';}
- };
+let jidoApplyAuthClient = null;
+function getJidoApplyAuthClient() {
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        throw new Error('The secure account service could not load. Refresh the page and try again.');
+    }
+    if (!jidoApplyAuthClient) {
+        jidoApplyAuthClient = window.supabase.createClient(JIDO_SUPABASE_URL, JIDO_PUBLIC_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+        });
+    }
+    return jidoApplyAuthClient;
 }
 
+async function openCmsRegistration(event) {
+    if (!event || event.published !== true || event.registration_open !== true) return;
+
+    let modal = document.getElementById('cmsRegistrationModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'cmsRegistrationModal';
+        modal.className = 'cms-registration-modal';
+        modal.innerHTML = '<div class="cms-registration-panel" role="dialog" aria-modal="true" aria-labelledby="cmsRegistrationTitle"><button type="button" class="cms-reg-close" aria-label="Close registration">×</button><span class="cms-reg-kicker">JIDO / EVENT ACCESS</span><h2 id="cmsRegistrationTitle">Apply for this event</h2><p id="cmsRegistrationIntro" class="cms-reg-intro"></p><div id="cmsRegistrationAuthNotice" class="cms-reg-auth-notice" hidden></div><form id="cmsRegistrationForm" hidden><div id="cmsRegistrationFields"></div><label class="cms-reg-email-label">Signed-in student account<input name="email" type="email" autocomplete="email" readonly required></label><button class="cms-reg-submit" type="submit">Submit application ↗</button><p id="cmsRegistrationMessage" role="status" aria-live="polite"></p></form></div>';
+        document.body.appendChild(modal);
+        modal.querySelector('.cms-reg-close').onclick = () => modal.classList.remove('open');
+        modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+    }
+
+    const title = modal.querySelector('#cmsRegistrationTitle');
+    const intro = modal.querySelector('#cmsRegistrationIntro');
+    const authNotice = modal.querySelector('#cmsRegistrationAuthNotice');
+    const form = modal.querySelector('#cmsRegistrationForm');
+    const wrap = modal.querySelector('#cmsRegistrationFields');
+    const message = modal.querySelector('#cmsRegistrationMessage');
+    title.textContent = 'Apply for ' + (event.title || 'this event');
+    intro.textContent = [event.summary, event.venue, event.event_date ? new Date(event.event_date).toLocaleString() : null].filter(Boolean).join(' · ');
+    authNotice.hidden = true;
+    authNotice.replaceChildren();
+    form.hidden = true;
+    form.reset();
+    wrap.replaceChildren();
+    message.textContent = '';
+    message.className = '';
+    modal.classList.add('open');
+
+    const showAuthNotice = (copy, linkText) => {
+        form.hidden = true;
+        authNotice.replaceChildren();
+        const paragraph = document.createElement('p');
+        paragraph.textContent = copy;
+        authNotice.appendChild(paragraph);
+        if (linkText) {
+            const link = document.createElement('a');
+            link.href = 'auth.html?next=apply.html';
+            link.textContent = linkText;
+            link.className = 'cms-reg-login-link';
+            authNotice.appendChild(link);
+        }
+        authNotice.hidden = false;
+    };
+
+    let signedInUser = null;
+    try {
+        const sb = getJidoApplyAuthClient();
+        const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+        if (sessionError) throw sessionError;
+        const initialSession = sessionData?.session || null;
+        if (!initialSession) {
+            showAuthNotice('You need an existing JIDO account and an active sign-in session before applying. Sign in with your verified Amrita student email, then return here.', 'Sign in to JIDO ↗');
+            return;
+        }
+
+        const { data: userData, error: userError } = await sb.auth.getUser();
+        if (userError) throw userError;
+        signedInUser = userData?.user || null;
+        const accountEmail = String(signedInUser?.email || '').trim().toLowerCase();
+        const studentEmailPattern = /^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i;
+        if (!signedInUser || !accountEmail || !(signedInUser.email_confirmed_at || signedInUser.confirmed_at) || !studentEmailPattern.test(accountEmail)) {
+            showAuthNotice('Applications require an existing JIDO account with a verified Amrita student email. Sign in with the correct account to continue.', 'Open Student Access ↗');
+            return;
+        }
+
+        const fields = Array.isArray(event.form_fields) ? event.form_fields : [];
+        const safeFields = fields.filter(field => field && typeof field === 'object').map((field, index) => {
+            const candidate = String(field.id || 'field_' + (index + 1));
+            return { ...field, id: /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(candidate) && candidate !== 'email' ? candidate : 'field_' + (index + 1) };
+        });
+        if (!safeFields.some(field => field.id === 'full_name' || field.id === 'name')) {
+            safeFields.unshift({ id: 'full_name', label: 'Full name', type: 'text', required: true });
+        }
+
+        safeFields.forEach((field, index) => {
+            const label = document.createElement('label');
+            label.textContent = field.label || ('Field ' + (index + 1));
+            const allowedTypes = ['text', 'tel', 'number', 'url', 'date'];
+            const fieldType = allowedTypes.includes(String(field.type || '').toLowerCase()) ? String(field.type).toLowerCase() : 'text';
+            const input = document.createElement('input');
+            input.type = field.id === 'phone' ? 'tel' : fieldType;
+            input.name = field.id;
+            input.required = field.required !== false;
+            input.maxLength = 240;
+            input.autocomplete = field.id === 'full_name' || field.id === 'name' ? 'name' : field.id === 'phone' ? 'tel' : 'off';
+            if (field.id === 'phone') input.placeholder = '10-digit mobile number';
+            if (field.id === 'full_name' || field.id === 'name') input.value = signedInUser.user_metadata?.full_name || signedInUser.user_metadata?.name || '';
+            label.appendChild(input);
+            wrap.appendChild(label);
+        });
+
+        const accountInput = form.querySelector('[name="email"]');
+        accountInput.value = accountEmail;
+        accountInput.readOnly = true;
+        form.hidden = false;
+        authNotice.hidden = true;
+
+        form.onsubmit = async e => {
+            e.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const data = Object.fromEntries(new FormData(form).entries());
+            const fullName = String(data.full_name || data.name || '').trim();
+            if (fullName.length < 2) {
+                message.textContent = 'Please enter your full name.';
+                message.className = 'is-error';
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Submitting…';
+            message.textContent = '';
+            try {
+                const { data: currentSessionData, error: currentSessionError } = await sb.auth.getSession();
+                if (currentSessionError) throw currentSessionError;
+                const currentSession = currentSessionData?.session;
+                if (!currentSession) throw new Error('Your JIDO sign-in has expired. Sign in again before applying.');
+                const { data: currentUserData, error: currentUserError } = await sb.auth.getUser();
+                if (currentUserError) throw currentUserError;
+                const currentUser = currentUserData?.user;
+                if (!currentUser || currentUser.id !== signedInUser.id || currentUser.email?.toLowerCase() !== accountEmail) {
+                    throw new Error('Your signed-in account changed. Refresh and sign in with the account you want to use for this application.');
+                }
+
+                const answers = { ...data };
+                delete answers.email;
+                const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_event_registrations', {
+                    method: 'POST',
+                    headers: {
+                        apikey: JIDO_PUBLIC_KEY,
+                        Authorization: 'Bearer ' + currentSession.access_token,
+                        'Content-Type': 'application/json',
+                        Prefer: 'return=minimal'
+                    },
+                    body: JSON.stringify({
+                        event_id: event.id,
+                        full_name: fullName,
+                        email: accountEmail,
+                        phone: String(data.phone || ''),
+                        answers
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    if (errorData.code === '23505' || response.status === 409) throw new Error('This student account has already applied for this event.');
+                    if (response.status === 401 || response.status === 403) throw new Error('Your account could not be verified for this application. Sign in again and retry.');
+                    if (errorData.code === '23514') throw new Error('Use your verified Amrita student account to apply.');
+                    throw new Error(errorData.message || 'Application could not be submitted. Please try again.');
+                }
+
+                message.textContent = 'Application submitted successfully. Your signed-in JIDO account is linked to this registration.';
+                message.className = 'is-success';
+                form.reset();
+                accountInput.value = accountEmail;
+            } catch (submitError) {
+                message.textContent = submitError.message || 'Could not submit your application.';
+                message.className = 'is-error';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Submit application ↗';
+            }
+        };
+    } catch (error) {
+        console.error('JIDO event application account check:', error);
+        showAuthNotice(error.message || 'Could not verify your JIDO account. Refresh the page and sign in again.', 'Open Student Access ↗');
+    }
+}
 
 function initializeApplyEventButtons() {
  const container=document.getElementById('applyEventChoices'),description=document.getElementById('applyEventsDescription');
@@ -130,6 +260,8 @@ function initializeApplyEventButtons() {
   events.forEach(event=>{
    const isOpen=event.registration_open===true;if(isOpen)openCount++;
    const card=document.createElement('article');card.className='apply-event-card';
+   const media=document.createElement('div');media.className='apply-event-media';
+   if(event.poster_path){const poster=document.createElement('img');poster.src=cmsAsset(event.poster_path);poster.alt=(event.title||'JIDO event')+' poster';poster.loading='lazy';poster.decoding='async';media.appendChild(poster);}else{const posterMark=document.createElement('span');posterMark.textContent='JIDO / INDUSTRIAL AUTOMATION';media.appendChild(posterMark);}
    const header=document.createElement('div');header.className='apply-event-card-head';
    const badge=document.createElement('span');badge.className='apply-event-status '+(isOpen?'is-open':'is-closed');badge.textContent=isOpen?'APPLICATIONS OPEN':'REGISTRATION CLOSED';
    const category=document.createElement('span');category.className='apply-event-category';category.textContent=event.category||'JIDO EVENT';header.append(badge,category);
@@ -138,7 +270,7 @@ function initializeApplyEventButtons() {
    const details=document.createElement('p');details.className='apply-event-details';const parts=[dateLabel(event.event_date),event.venue].filter(Boolean);details.textContent=parts.length?parts.join(' · '):'Event details available on application.';
    const button=document.createElement('button');button.type='button';button.className='apply-event-button';button.disabled=!isOpen;button.textContent=isOpen?'Apply for this event ↗':'Applications closed';
    if(isOpen)button.addEventListener('click',()=>openCmsRegistration(event));
-   card.append(header,title,summary,details,button);container.appendChild(card);
+   card.append(media,header,title,summary,details,button);container.appendChild(card);
   });
   if(description)description.textContent=openCount?(openCount===1?'One event is accepting applications. Select its button to continue.':openCount+' events are accepting applications. Choose the event you want to apply for.'):'Published events are listed below, but their registrations are currently closed.';
  }).catch(error=>{
