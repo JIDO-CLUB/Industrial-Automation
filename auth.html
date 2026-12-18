@@ -59,7 +59,7 @@
     <div class="auth-field"><label for="email">Official Amrita student email</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="your.id@bl.students.amrita.edu"></div>
     <div class="auth-field"><label for="password" id="passwordLabel">Password</label><div class="password-control"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password"><button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button></div></div>
     <div class="auth-field" id="confirmField" hidden><label for="confirmPassword">Confirm password</label><div class="password-control"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password"><button class="password-toggle" type="button" data-toggle-password="confirmPassword" aria-label="Show confirm password">Show</button></div></div>
-    <div class="auth-field" id="otpField" hidden><label for="emailOtp">6-digit email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code"></div>
+    <div class="auth-field" id="otpField" hidden><label for="emailOtp">8-digit email verification code</label><input id="emailOtp" name="emailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter the 8-digit code"></div>
     <p class="otp-delivery-note" id="otpDeliveryNote" hidden><strong>Didn’t receive your code?</strong> Check your email Inbox and also your <strong>Junk / Spam</strong> folder. Automated verification emails can sometimes be filtered there.</p>
     <button id="forgotPassword" class="forgot-password" type="button">Forgot password?</button>
     <button id="resendOtp" class="forgot-password" type="button" hidden>Resend code</button>
@@ -135,6 +135,7 @@ function setBusy(busy,label){
   const idleLabel=mode==='login'?'Sign in':mode==='signup'?'Create account':mode==='recovery'?'Update password':mode==='verify-signup'?'Verify email':'Verify code';
   submit.innerHTML=busy?label+'…':idleLabel+' <span>↗</span>';
 }
+$('emailOtp').addEventListener('input',()=>{ $('emailOtp').value=$('emailOtp').value.replace(/\D/g,'').slice(0,8); });
 document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{
   const field=$(button.dataset.togglePassword),show=field.type==='password';
   field.type=show?'text':'password';button.textContent=show?'Hide':'Show';
@@ -193,13 +194,13 @@ form.addEventListener('submit',async event=>{
         setMessage('An account already exists with this email. Use Forgot password to recover it.','error');
       }else{
         setMode('verify-signup');$('email').value=email;
-        setMessage('We sent a 6-digit code to your student email. Check your Inbox and Junk / Spam folder for the OTP.','success');
+        setMessage('We sent an 8-digit code to your student email. Check your Inbox and Junk / Spam folder for the OTP.','success');
       }
       return;
     }
     if(mode==='verify-signup'||mode==='verify-recovery'){
       const token=$('emailOtp').value.trim();
-      if(!/^\d{6}$/.test(token)){setMessage('Enter the 6-digit code from your email.','error');$('emailOtp').focus();return;}
+      if(!/^\d{8}$/.test(token)){setMessage('Enter the 8-digit code from your email.','error');$('emailOtp').focus();return;}
       const type=mode==='verify-signup'?'email':'recovery';
       const {data,error}=await sb.auth.verifyOtp({email,token,type});
       if(error)throw error;
