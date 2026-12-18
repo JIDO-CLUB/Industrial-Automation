@@ -1,4 +1,4 @@
-const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';const sb=window.supabase.createClient(SUPABASE_URL,KEY);const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[];
+const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';const sb=window.supabase.createClient(SUPABASE_URL,KEY);const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[];
 const notice=(msg,bad=false)=>{$('adminNotice').textContent=msg;$('adminNotice').style.color=bad?'#f0a49a':'#d8c08e';};
 async function boot(){
  try{
