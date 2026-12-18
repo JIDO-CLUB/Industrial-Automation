@@ -34,8 +34,9 @@ async function optimizeEventImage(file){
 }
 async function upload(file,prefix){
  if(!file)return null;
- if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Images must be JPG, PNG or WebP and under 10 MB.');
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>20*1024*1024)throw new Error('Choose a JPG, PNG or WebP image under 20 MB.');
  const optimized=await optimizeEventImage(file);
+ if(optimized.size>10*1024*1024)throw new Error('This image is still over 10 MB after compression. Choose a smaller image.');
  const path=prefix+'/'+crypto.randomUUID()+'-'+optimized.name.replace(/[^a-zA-Z0-9._-]/g,'-');
  const {error}=await sb.storage.from('jido-event-assets').upload(path,optimized,{upsert:false,contentType:optimized.type});
  if(error)throw error;
