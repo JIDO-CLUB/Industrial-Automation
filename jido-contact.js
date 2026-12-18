@@ -93,7 +93,9 @@
         border-radius: 50%;
         background: rgba(255,255,255,.045);
         color: #c9c2b6;
-        font: 18px/1 inherit;
+        font: inherit;
+        font-size: 18px;
+        line-height: 1;
         cursor: pointer;
       }
       #jido-dev-contact .jido-contact-close:hover { color: #fff; border-color: rgba(216,183,122,.55); }
