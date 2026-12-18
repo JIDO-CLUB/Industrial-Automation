@@ -125,28 +125,43 @@ async function fetchEventsForSlider() {
     const controlsContainer = sliderContainer.querySelector('.slider-controls');
 
     try {
-        // Keep the homepage slideshow connected to the same published event
-        // cards that visitors see on events.html. This preserves its existing
-        // posters even when no CMS events have been created yet.
-        const response = await fetch('events.html', { cache: 'no-cache' });
-        if (!response.ok) throw new Error('Could not load the JIDO events page.');
+        let cmsEvents = [];
+        try {
+            cmsEvents = await fetchPublishedCmsEvents();
+        } catch (cmsError) {
+            console.warn('JIDO CMS slider events unavailable; keeping the original event posters.', cmsError);
+        }
 
-        const htmlText = await response.text();
-        const parser = new DOMParser();
-        const eventsDocument = parser.parseFromString(htmlText, 'text/html');
-        const eventCards = Array.from(eventsDocument.querySelectorAll('.event-grid .event-card'));
+        let staticEvents = [];
+        try {
+            const response = await fetch('events.html', { cache: 'no-cache' });
+            if (!response.ok) throw new Error('Could not load the JIDO events page.');
+            const htmlText = await response.text();
+            const eventsDocument = new DOMParser().parseFromString(htmlText, 'text/html');
+            staticEvents = Array.from(eventsDocument.querySelectorAll('.event-grid .event-card'))
+                .filter((card) => card.querySelector('.hidden-title')?.textContent.trim()
+                    && card.querySelector('.card-img-top')?.getAttribute('src'))
+                .map((card) => ({
+                    title: card.querySelector('.hidden-title').textContent.trim(),
+                    imageSrc: card.querySelector('.card-img-top').getAttribute('src'),
+                    description: card.querySelector('.hidden-desc p:nth-of-type(2)')
+                        ?.textContent.trim() || 'Join us for this JIDO event.'
+                }));
+        } catch (staticError) {
+            console.warn('Original JIDO event posters could not be loaded.', staticError);
+        }
+
+        const cmsSlides = (cmsEvents || []).filter((event) => event && event.title).map((event) => ({
+            title: event.title,
+            imageSrc: event.poster_path ? cmsAsset(event.poster_path) : 'jidologo.png',
+            description: event.description || event.summary || 'Discover this JIDO event.'
+        }));
+        const featuredEvents = [...cmsSlides, ...staticEvents].slice(0, 5);
+        if (!featuredEvents.length) throw new Error('No published JIDO events or original posters were available.');
 
         const slides = document.createDocumentFragment();
-        const recentEvents = eventCards
-            .filter((card) => card.querySelector('.hidden-title')?.textContent.trim()
-                && card.querySelector('.card-img-top')?.getAttribute('src'))
-            .slice(0, 5);
-
-        recentEvents.forEach((card, index) => {
-            const title = card.querySelector('.hidden-title').textContent.trim();
-            const imgSrc = card.querySelector('.card-img-top').getAttribute('src');
-            const description = card.querySelector('.hidden-desc p:nth-of-type(2)')
-                ?.textContent.trim() || 'Join us for this JIDO event.';
+        featuredEvents.forEach((event, index) => {
+            const description = String(event.description || 'Join us for this JIDO event.');
             const shortDescription = description.length > 100
                 ? description.slice(0, 100) + '…'
                 : description;
@@ -155,8 +170,8 @@ async function fetchEventsForSlider() {
             slide.className = 'slide' + (index === 0 ? ' active' : '');
 
             const image = document.createElement('img');
-            image.src = imgSrc;
-            image.alt = title;
+            image.src = event.imageSrc;
+            image.alt = event.title;
             image.className = 'slide-image';
             image.loading = index === 0 ? 'eager' : 'lazy';
             image.decoding = 'async';
@@ -169,7 +184,7 @@ async function fetchEventsForSlider() {
             content.className = 'slide-content';
 
             const heading = document.createElement('h3');
-            heading.textContent = title;
+            heading.textContent = event.title;
 
             const summary = document.createElement('p');
             summary.textContent = shortDescription;
@@ -179,18 +194,11 @@ async function fetchEventsForSlider() {
             slides.appendChild(slide);
         });
 
-        if (!recentEvents.length) {
-            throw new Error('No event posters were found on the JIDO events page.');
-        }
-
-        // Replace only the slides; keep the original controls and slideshow UI.
         sliderContainer.replaceChildren(slides);
         if (controlsContainer) sliderContainer.appendChild(controlsContainer);
         initializeSlider();
     } catch (error) {
         console.error('Error loading JIDO homepage slideshow:', error);
-        // Do not replace the homepage with an empty/text-only slide on failure.
-        // Leave the page and its existing controls intact.
     }
 }
 
