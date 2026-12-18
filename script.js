@@ -355,7 +355,10 @@ function initializeApplyEventButtons() {
   let openCount=0;
 
   events.forEach(event=>{
-   const scheduledAt=event.scheduled_open_at?new Date(event.scheduled_open_at).getTime():0;\n   const isEnabled=event.registration_open===true;\n   const isScheduled=isEnabled&&scheduledAt>Date.now();\n   const isOpen=isEnabled&&!isScheduled;
+   const scheduledAt=event.scheduled_open_at?new Date(event.scheduled_open_at).getTime():0;
+   const isEnabled=event.registration_open===true;
+   const isScheduled=isEnabled&&scheduledAt>Date.now();
+   const isOpen=isEnabled&&!isScheduled;
    if(isOpen)openCount++;
 
    const card=document.createElement('article');
@@ -380,7 +383,8 @@ function initializeApplyEventButtons() {
    head.className='apply-event-card-head';
    const badge=document.createElement('span');
    badge.className='apply-event-status '+(isOpen?'is-open':'is-closed');
-   badge.textContent=isOpen?'APPLICATIONS OPEN':'REGISTRATION CLOSED';
+   badge.textContent=isOpen?'APPLICATIONS OPEN':isScheduled?'APPLICATIONS OPENING SOON':'REGISTRATION CLOSED';
+   if(isScheduled){const countdown=document.createElement('span');countdown.className='apply-countdown';countdown.dataset.opensAt=String(scheduledAt);badge.append(' · ',countdown);}
    const category=document.createElement('span');
    category.className='apply-event-category';
    category.textContent=event.category||'JIDO EVENT';
@@ -407,7 +411,8 @@ function initializeApplyEventButtons() {
    const button=document.createElement('button');
    button.type='button';
    button.className='apply-event-button'+(isOpen?'':' is-closed-button');
-   button.disabled=!isOpen;
+   button.disabled=!(isOpen||isScheduled);
+   if(isScheduled)button.classList.add('is-countdown-button');
    const buttonLabel=document.createElement('span');
    buttonLabel.textContent=isOpen?'Apply now':isScheduled?'Opens soon':'Applications closed';
    const buttonArrow=document.createElement('span');
@@ -424,7 +429,10 @@ function initializeApplyEventButtons() {
   if(description){
    description.textContent=openCount
     ?(openCount===1?'One event is accepting applications. Sign in with your JIDO account to apply.':openCount+' events are accepting applications. Sign in with your JIDO account to apply.')
-    :'Published events are shown below. Applications are currently closed.';
+    :'Published events and their application opening times are shown below.';
+  if(window.jidoApplyCountdownTimer)clearInterval(window.jidoApplyCountdownTimer);
+  window.jidoApplyCountdownTimer=setInterval(updateJidoApplyCountdowns,1000);
+  updateJidoApplyCountdowns();
   }
  }).catch(error=>{
   console.error('JIDO Apply events could not be loaded:',error);
@@ -432,7 +440,17 @@ function initializeApplyEventButtons() {
   if(description)description.textContent='Event availability could not be checked right now.';
  }).finally(()=>container.setAttribute('aria-busy','false'));
 }
-function updateJidoApplyCountdowns(){\n document.querySelectorAll('.apply-countdown[data-opens-at]').forEach(counter=>{\n  const target=Number(counter.dataset.opensAt),remaining=target-Date.now();\n  const card=counter.closest('.apply-event-card'),badge=counter.closest('.apply-event-status'),button=card?.querySelector('.apply-event-button');\n  if(!card||!badge||!button)return;\n  if(remaining<=0){badge.classList.remove('is-closed');badge.classList.add('is-open');badge.childNodes[0].textContent='APPLICATIONS OPEN';counter.remove();button.disabled=false;button.classList.remove('is-countdown-button','is-closed-button');const label=button.querySelector('span');if(label)label.textContent='Apply now';return;}\n  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;\n  counter.textContent=(days?days+'d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');\n });\n}\n\nfunction cmsAsset(path) {
+function updateJidoApplyCountdowns(){
+ document.querySelectorAll('.apply-countdown[data-opens-at]').forEach(counter=>{
+  const target=Number(counter.dataset.opensAt),remaining=target-Date.now();
+  const card=counter.closest('.apply-event-card'),badge=counter.closest('.apply-event-status'),button=card?.querySelector('.apply-event-button');
+  if(!card||!badge||!button)return;
+  if(remaining<=0){badge.classList.remove('is-closed');badge.classList.add('is-open');badge.childNodes[0].textContent='APPLICATIONS OPEN';counter.remove();button.disabled=false;button.classList.remove('is-countdown-button','is-closed-button');const label=button.querySelector('span');if(label)label.textContent='Apply now';return;}\n  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
+  counter.textContent=(days?days+'d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+ });
+}
+
+function cmsAsset(path) {
     return JIDO_SUPABASE_URL + '/storage/v1/object/public/jido-event-assets/' + String(path || '').split('/').map(encodeURIComponent).join('/');
 }
 async function loadCmsEventsPage() {
