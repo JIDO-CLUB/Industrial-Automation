@@ -84,7 +84,7 @@ async function loadPublicSiteContent(){
  }catch(error){console.warn('JIDO site content unavailable:',error);}
 }
 async function fetchPublishedCmsEvents() {
-    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,category,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=100', {
+    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,category,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,scheduled_open_at,form_fields&published=eq.true&order=event_date.desc&limit=100', {
         headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
     });
     if (!response.ok) throw new Error('Could not load published JIDO events.');
@@ -137,7 +137,7 @@ async function getJidoApplyAuthClient() {
 }
 
 async function openCmsRegistration(event) {
-    if (!event || event.published !== true || event.registration_open !== true) return;
+    if (!event || event.published !== true || event.registration_open !== true || (event.scheduled_open_at && new Date(event.scheduled_open_at).getTime() > Date.now())) return;
 
     let modal = document.getElementById('cmsRegistrationModal');
     if (!modal) {
@@ -355,7 +355,7 @@ function initializeApplyEventButtons() {
   let openCount=0;
 
   events.forEach(event=>{
-   const isOpen=event.registration_open===true;
+   const scheduledAt=event.scheduled_open_at?new Date(event.scheduled_open_at).getTime():0;\n   const isEnabled=event.registration_open===true;\n   const isScheduled=isEnabled&&scheduledAt>Date.now();\n   const isOpen=isEnabled&&!isScheduled;
    if(isOpen)openCount++;
 
    const card=document.createElement('article');
@@ -409,13 +409,13 @@ function initializeApplyEventButtons() {
    button.className='apply-event-button'+(isOpen?'':' is-closed-button');
    button.disabled=!isOpen;
    const buttonLabel=document.createElement('span');
-   buttonLabel.textContent=isOpen?'Apply now':'Applications closed';
+   buttonLabel.textContent=isOpen?'Apply now':isScheduled?'Opens soon':'Applications closed';
    const buttonArrow=document.createElement('span');
    buttonArrow.className='apply-event-button-arrow';
    buttonArrow.setAttribute('aria-hidden','true');
    buttonArrow.textContent='↗';
    button.append(buttonLabel,buttonArrow);
-   if(isOpen)button.addEventListener('click',()=>openCmsRegistration(event));
+   if(isOpen||isScheduled)button.addEventListener('click',()=>openCmsRegistration(event));
 
    card.append(media,head,title,summary,meta,button);
    container.appendChild(card);
@@ -432,7 +432,7 @@ function initializeApplyEventButtons() {
   if(description)description.textContent='Event availability could not be checked right now.';
  }).finally(()=>container.setAttribute('aria-busy','false'));
 }
-function cmsAsset(path) {
+function updateJidoApplyCountdowns(){\n document.querySelectorAll('.apply-countdown[data-opens-at]').forEach(counter=>{\n  const target=Number(counter.dataset.opensAt),remaining=target-Date.now();\n  const card=counter.closest('.apply-event-card'),badge=counter.closest('.apply-event-status'),button=card?.querySelector('.apply-event-button');\n  if(!card||!badge||!button)return;\n  if(remaining<=0){badge.classList.remove('is-closed');badge.classList.add('is-open');badge.childNodes[0].textContent='APPLICATIONS OPEN';counter.remove();button.disabled=false;button.classList.remove('is-countdown-button','is-closed-button');const label=button.querySelector('span');if(label)label.textContent='Apply now';return;}\n  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;\n  counter.textContent=(days?days+'d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');\n });\n}\n\nfunction cmsAsset(path) {
     return JIDO_SUPABASE_URL + '/storage/v1/object/public/jido-event-assets/' + String(path || '').split('/').map(encodeURIComponent).join('/');
 }
 async function loadCmsEventsPage() {
