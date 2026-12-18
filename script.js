@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeAccountLink();
     initializeModals();
     initializeEventForm();
+    if (document.getElementById('applyEventChoices')) initializeApplyEventButtons();
     optimizeNonCriticalImages();
 
     // These network requests run after all click handlers are installed.
@@ -41,7 +42,7 @@ async function loadPublicSiteContent(){
  }catch(error){console.warn('JIDO site content unavailable:',error);}
 }
 async function fetchPublishedCmsEvents() {
-    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=12', {
+    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=100', {
         headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
     });
     if (!response.ok) throw new Error('Could not load published JIDO events.');
@@ -49,28 +50,102 @@ async function fetchPublishedCmsEvents() {
 }
 
 function openCmsRegistration(event) {
+ if(!event||event.published!==true||event.registration_open!==true)return;
  let modal=document.getElementById('cmsRegistrationModal');
  if(!modal){
   modal=document.createElement('div');modal.id='cmsRegistrationModal';modal.className='cms-registration-modal';
-  modal.innerHTML='<div class="cms-registration-panel"><button type="button" class="cms-reg-close">×</button><span class="cms-reg-kicker">JIDO / EVENT ACCESS</span><h2>Reserve your place.</h2><form id="cmsRegistrationForm"><div id="cmsRegistrationFields"></div><label>Official Amrita email<input name="email" type="email" required placeholder="bl.xx.u4xxx2xxxx@bl.students.amrita.edu"></label><button class="cms-reg-submit" type="submit">Submit registration ↗</button><p id="cmsRegistrationMessage"></p></form></div>';
+  modal.innerHTML='<div class="cms-registration-panel" role="dialog" aria-modal="true" aria-labelledby="cmsRegistrationTitle"><button type="button" class="cms-reg-close" aria-label="Close registration">×</button><span class="cms-reg-kicker">JIDO / EVENT ACCESS</span><h2 id="cmsRegistrationTitle">Apply for this event</h2><p id="cmsRegistrationIntro" class="cms-reg-intro"></p><form id="cmsRegistrationForm"><div id="cmsRegistrationFields"></div><label class="cms-reg-email-label">Official Amrita student email<input name="email" type="email" autocomplete="email" required placeholder="bl.xx.u4xxx2xxxx@bl.students.amrita.edu"></label><button class="cms-reg-submit" type="submit">Submit registration ↗</button><p id="cmsRegistrationMessage" role="status" aria-live="polite"></p></form></div>';
   document.body.appendChild(modal);
   modal.querySelector('.cms-reg-close').onclick=()=>modal.classList.remove('open');
   modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open');};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
  }
- const fields=Array.isArray(event.form_fields)?event.form_fields:[{id:'full_name',label:'Full name',required:true},{id:'phone',label:'Phone number',required:false}];
- const wrap=modal.querySelector('#cmsRegistrationFields');wrap.innerHTML='';
- fields.forEach((field,i)=>{const label=document.createElement('label');label.textContent=field.label||('Field '+(i+1));const input=document.createElement('input');input.name=field.id||('field_'+i);input.required=field.required!==false;input.maxLength=240;label.appendChild(input);wrap.appendChild(label);});
- const msg=modal.querySelector('#cmsRegistrationMessage');msg.textContent='';modal.classList.add('open');
- modal.querySelector('#cmsRegistrationForm').onsubmit=async e=>{
-  e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');const data=Object.fromEntries(new FormData(e.currentTarget).entries());
-  const email=String(data.email||'').trim().toLowerCase();
+ modal.querySelector('#cmsRegistrationTitle').textContent='Apply for '+event.title;
+ modal.querySelector('#cmsRegistrationIntro').textContent=[event.summary,event.venue,event.event_date?new Date(event.event_date).toLocaleString():null].filter(Boolean).join(' · ');
+ const fields=Array.isArray(event.form_fields)?event.form_fields:[];
+ const safeFields=fields.filter(field=>field&&typeof field==='object').map((field,index)=>{
+  const candidate=String(field.id||'field_'+(index+1));
+  return {...field,id:/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(candidate)&&candidate!=='email'?candidate:'field_'+(index+1)};
+ });
+ if(!safeFields.some(field=>field.id==='full_name'||field.id==='name'))safeFields.unshift({id:'full_name',label:'Full name',type:'text',required:true});
+ const wrap=modal.querySelector('#cmsRegistrationFields');wrap.replaceChildren();
+ safeFields.forEach((field,index)=>{
+  const label=document.createElement('label');label.textContent=field.label||('Field '+(index+1));
+  const allowedTypes=['text','tel','number','email','url','date'];
+  const fieldType=allowedTypes.includes(String(field.type||'').toLowerCase())?String(field.type).toLowerCase():'text';
+  const input=document.createElement('input');input.type=fieldType;input.name=field.id;input.required=field.required!==false;input.maxLength=240;
+  input.autocomplete=field.id==='full_name'||field.id==='name'?'name':field.id==='phone'?'tel':'off';
+  if(field.id==='phone')input.placeholder='10-digit mobile number';
+  label.appendChild(input);wrap.appendChild(label);
+ });
+ const msg=modal.querySelector('#cmsRegistrationMessage');msg.textContent='';msg.className='';
+ const form=modal.querySelector('#cmsRegistrationForm');form.reset();modal.classList.add('open');
+ form.onsubmit=async e=>{
+  e.preventDefault();const button=form.querySelector('button[type="submit"]');
+  const data=Object.fromEntries(new FormData(form).entries()),email=String(data.email||'').trim().toLowerCase();
   const valid=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i.test(email);
-  if(!valid){msg.textContent='Use your official Amrita student email.';return;}
-  const name=String(data.full_name||data.name||'').trim();if(name.length<2){msg.textContent='Please include a Full name field and enter your name.';return;}
-  delete data.email;button.disabled=true;button.textContent='Submitting…';
-  try{const response=await fetch(JIDO_SUPABASE_URL+'/rest/v1/jido_event_registrations',{method:'POST',headers:{apikey:JIDO_PUBLIC_KEY,Authorization:'Bearer '+JIDO_PUBLIC_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({event_id:event.id,full_name:name,email:email,phone:String(data.phone||''),answers:data})});if(!response.ok){const err=await response.json().catch(()=>({}));if(err.code==='23505'||response.status===409)throw new Error('This student email is already registered for this event. Contact JIDO if you need to change the entry.');if(err.code==='23514')throw new Error('Use your official Amrita student email in the required student ID format.');throw new Error(err.message||'Registration could not be submitted.');}msg.textContent='Registration received. Thank you — JIDO will be in touch.';e.currentTarget.reset();}
-  catch(err){msg.textContent=err.message||'Could not submit registration.';}finally{button.disabled=false;button.textContent='Submit registration ↗';}
+  if(!valid){msg.textContent='Use your official Amrita student email in the required student ID format.';msg.className='is-error';return;}
+  const name=String(data.full_name||data.name||'').trim();
+  if(name.length<2){msg.textContent='Please enter your full name.';msg.className='is-error';return;}
+  delete data.email;button.disabled=true;button.textContent='Submitting…';msg.textContent='';
+  try{
+   const response=await fetch(JIDO_SUPABASE_URL+'/rest/v1/jido_event_registrations',{method:'POST',headers:{apikey:JIDO_PUBLIC_KEY,Authorization:'Bearer '+JIDO_PUBLIC_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({event_id:event.id,full_name:name,email,phone:String(data.phone||''),answers:data})});
+   if(!response.ok){
+    const err=await response.json().catch(()=>({}));
+    if(err.code==='23505'||response.status===409)throw new Error('This student email is already registered for this event.');
+    if(err.code==='23514')throw new Error('Use your official Amrita student email in the required student ID format.');
+    if(response.status===401||response.status===403)throw new Error('Registration is not available for this event right now. Please refresh the page or contact JIDO.');
+    throw new Error(err.message||'Registration could not be submitted. Please try again.');
+   }
+   msg.textContent='Registration received. Thank you — JIDO will be in touch.';msg.className='is-success';form.reset();
+  }catch(err){msg.textContent=err.message||'Could not submit registration.';msg.className='is-error';}
+  finally{button.disabled=false;button.textContent='Submit registration ↗';}
  };
+}
+
+
+function initializeApplyEventButtons() {
+ const container=document.getElementById('applyEventChoices'),description=document.getElementById('applyEventsDescription');
+ if(!container)return;
+ const showDisabled=(title,copy,status)=>{
+  container.replaceChildren();
+  const card=document.createElement('article');card.className='apply-event-card apply-event-placeholder';
+  const mark=document.createElement('div');mark.className='apply-event-placeholder-mark';mark.setAttribute('aria-hidden','true');mark.textContent='J';
+  const body=document.createElement('div');body.className='apply-event-card-copy';
+  const badge=document.createElement('span');badge.className='apply-event-status';badge.textContent=status;
+  const heading=document.createElement('h4');heading.textContent=title;
+  const text=document.createElement('p');text.textContent=copy;body.append(badge,heading,text);
+  const button=document.createElement('button');button.type='button';button.className='apply-event-button';button.disabled=true;button.textContent='Applications unavailable';
+  card.append(mark,body,button);container.appendChild(card);
+ };
+ const dateLabel=value=>{if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date);};
+ container.setAttribute('aria-busy','true');
+ fetchPublishedCmsEvents().then(events=>{
+  if(!Array.isArray(events)||events.length===0){
+   showDisabled('No events published yet','There are no published JIDO events available for application at the moment. Please check again soon.','NO EVENTS');
+   if(description)description.textContent='Applications will open here when a JIDO event is published.';
+   return;
+  }
+  container.replaceChildren();let openCount=0;
+  events.forEach(event=>{
+   const isOpen=event.registration_open===true;if(isOpen)openCount++;
+   const card=document.createElement('article');card.className='apply-event-card';
+   const header=document.createElement('div');header.className='apply-event-card-head';
+   const badge=document.createElement('span');badge.className='apply-event-status '+(isOpen?'is-open':'is-closed');badge.textContent=isOpen?'APPLICATIONS OPEN':'REGISTRATION CLOSED';
+   const category=document.createElement('span');category.className='apply-event-category';category.textContent=event.category||'JIDO EVENT';header.append(badge,category);
+   const title=document.createElement('h4');title.textContent=event.title||'JIDO Event';
+   const summary=document.createElement('p');summary.className='apply-event-summary';summary.textContent=event.summary||event.description||'Explore this JIDO event and submit your application.';
+   const details=document.createElement('p');details.className='apply-event-details';const parts=[dateLabel(event.event_date),event.venue].filter(Boolean);details.textContent=parts.length?parts.join(' · '):'Event details available on application.';
+   const button=document.createElement('button');button.type='button';button.className='apply-event-button';button.disabled=!isOpen;button.textContent=isOpen?'Apply for this event ↗':'Applications closed';
+   if(isOpen)button.addEventListener('click',()=>openCmsRegistration(event));
+   card.append(header,title,summary,details,button);container.appendChild(card);
+  });
+  if(description)description.textContent=openCount?(openCount===1?'One event is accepting applications. Select its button to continue.':openCount+' events are accepting applications. Choose the event you want to apply for.'):'Published events are listed below, but their registrations are currently closed.';
+ }).catch(error=>{
+  console.error('JIDO Apply events could not be loaded:',error);
+  showDisabled('Events could not be loaded','The event list could not be reached. Refresh this page or try again shortly.','CONNECTION ISSUE');
+  if(description)description.textContent='JIDO could not check event availability. No application can be submitted until the event list loads.';
+ }).finally(()=>container.setAttribute('aria-busy','false'));
 }
 
 function cmsAsset(path) {
