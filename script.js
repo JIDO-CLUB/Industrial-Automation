@@ -42,7 +42,7 @@ async function loadPublicSiteContent(){
  }catch(error){console.warn('JIDO site content unavailable:',error);}
 }
 async function fetchPublishedCmsEvents() {
-    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=100', {
+    const response = await fetch(JIDO_SUPABASE_URL + '/rest/v1/jido_events?select=id,title,category,summary,description,event_date,venue,poster_path,gallery_paths,published,registration_open,form_fields&published=eq.true&order=event_date.desc&limit=100', {
         headers: { apikey: JIDO_PUBLIC_KEY, Authorization: 'Bearer ' + JIDO_PUBLIC_KEY }
     });
     if (!response.ok) throw new Error('Could not load published JIDO events.');
@@ -73,7 +73,7 @@ function openCmsRegistration(event) {
   const label=document.createElement('label');label.textContent=field.label||('Field '+(index+1));
   const allowedTypes=['text','tel','number','email','url','date'];
   const fieldType=allowedTypes.includes(String(field.type||'').toLowerCase())?String(field.type).toLowerCase():'text';
-  const input=document.createElement('input');input.type=fieldType;input.name=field.id;input.required=field.required!==false;input.maxLength=240;
+  const input=document.createElement('input');input.type=field.id==='phone'?'tel':fieldType;input.name=field.id;input.required=field.required!==false;input.maxLength=240;
   input.autocomplete=field.id==='full_name'||field.id==='name'?'name':field.id==='phone'?'tel':'off';
   if(field.id==='phone')input.placeholder='10-digit mobile number';
   label.appendChild(input);wrap.appendChild(label);
