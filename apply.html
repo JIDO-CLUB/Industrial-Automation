@@ -24,11 +24,11 @@
         </button>
 
         <ul class="nav-links">
-            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="index.html">Home</a></li>
             <li><a href="members.html">Members</a></li>
             <li><a href="events.html">Events</a></li>
             <li><a href="tutorials.html">Tutorials</a></li>
-            <li><a href="apply.html">Apply</a></li>
+            <li><a href="apply.html" class="active">Apply</a></li>
         </ul>
 
         <div class="jido-contact-row">
@@ -58,104 +58,43 @@
     </nav>
     </header>
 
-    <main>
-        <div class="apply-options-header">
+    <main class="apply-page-main">
+    <section class="apply-page-shell">
+        <header class="apply-options-header">
+            <span class="apply-page-kicker">JIDO / OPEN APPLICATIONS</span>
             <h2>Join Our Movement</h2>
-            <br></div><div class="apply-buttons-group section-box">
-            <button class="btn btn-primary" id="applyEventBtn" disabled>Apply for Event(closed)</button>
-            <button class="btn btn-secondary" disabled title="Recruitment currently closed.">Apply for Executive</button>
+            <p>Choose an open JIDO event below. Each event has its own application form.</p>
+        </header>
+        <div class="apply-programme-layout">
+            <section class="apply-event-section section-box" aria-labelledby="applyEventHeading">
+                <div class="apply-section-heading">
+                    <div><span class="apply-section-kicker">EVENT ACCESS</span><h3 id="applyEventHeading">Apply for an event</h3></div>
+                    <span class="apply-section-mark" aria-hidden="true">01</span>
+                </div>
+                <p class="apply-section-intro" id="applyEventsDescription">Checking published JIDO events and registration availability…</p>
+                <div id="applyEventChoices" class="apply-event-grid" aria-live="polite" aria-busy="true">
+                    <article class="apply-event-card apply-event-placeholder">
+                        <div class="apply-event-placeholder-mark" aria-hidden="true">J</div>
+                        <div class="apply-event-card-copy"><span class="apply-event-status">CONNECTING</span><h4>Loading available events</h4><p>Event applications will appear here automatically.</p></div>
+                        <button class="apply-event-button" type="button" disabled>Loading events…</button>
+                    </article>
+                </div>
+            </section>
+            <aside class="apply-executive-section section-box">
+                <span class="apply-section-kicker">JIDO / TEAM</span>
+                <h3>Executive applications</h3>
+                <p>Executive recruitment is currently closed. Follow JIDO announcements for the next intake.</p>
+                <button class="btn btn-secondary apply-executive-button" type="button" disabled>Apply for Executive · Closed</button>
+            </aside>
         </div>
-
-        <div class="form-box section-box" id="eventFormBox">
-            <h2>Event Registration (Team of 3)</h2>
-            
-            <!-- Flex container for Contact Info and QR Code -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 25px;">
-                <div>
-                    <p style="margin-bottom: 0;">Reach out to<br>Shreya-+91 97315 09875<br> Pranav-+91 99029 87427 <br> Sairam-+91 99453 59710 <br> Dhanush-+91 90529 12319 <br> If you have any issues or queries</p>
-                </div>
-                <!-- Scanner Image Container -->
-                <div style="text-align: center;">
-                    <img src="paymentforjido.png" alt="Payment QR Code" style="max-width: 150px; height: auto; border-radius: 1px; padding: 10px; background: white; border: 1px solid var(--border-color);">
-                    <p style="font-size: 0.8rem; margin-top: 5px; margin-bottom: 0;">Scan to Pay</p>
-                </div>
-            </div>
-
-            <p style="margin-bottom: 25px; color: var(--text-secondary);">PAYMENT IS MANDATORY of ₹150 per Team</p>
-            
-            <form id="modernEventForm" class="modern-form">
-                
-                <!-- Added Team Name specifically for the primary entry -->
-                <div class="form-group" style="margin-bottom: 20px;">
-                    <label for="team_name">Team Name</label>
-                    <input type="text" id="team_name" name="team_name" class="input-control" required placeholder="Enter your team name">
-                </div> 
-
-                <!-- Primary Participant / Team Leader -->
-                <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: #333;">Details</h3>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="first_name">Full Name</label>
-                        <input type="text" id="first_name" name="first_name" style="width:500px;"class="input-control" required placeholder="John">
-                    </div>
-                    <div class="form-group">
-                        <!--<label for="last_name">Last Name</label>-->
-                        <!--<input type="text" id="last_name" name="last_name" class="input-control" required placeholder="Doe">-->
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="phone_number">Phone Number</label>
-                        <input type="tel" id="phone_number" name="phone_number" class="input-control" required placeholder="9876543210" pattern="[0-9]{10}">
-                    </div>
-                    <div class="form-group">
-                        <label for="college_email">College Email ID</label>
-                        <input type="email" id="college_email" name="college_email" class="input-control" required placeholder="john.doe@college.edu">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="branch">Branch</label>
-                        <input type="text" id="branch" name="branch" class="input-control" required placeholder="Robotics & Automation (RAE,AIE,ECE)">
-                    </div>
-                    <div class="form-group">
-                        <label for="roll_number">Roll Number</label>
-                        <input type="text" id="roll_number" name="roll_number" class="input-control" required placeholder="BL.SC.U4AIE23001">
-                    </div>
-                </div>
-
-                <!-- Participant Count Selection & Transaction Grouped Together -->
-                <div class="form-row" style="margin-bottom: 30px;">
-                    <div class="form-group">
-                        <label for="participants">Number of Team Participants</label>
-                        <select id="participants" name="participants" class="input-control" required>
-                            <option value="" disabled selected>Select Participant Count</option>
-                            <option value="3">3</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="transaction_number">Transaction No. <span style="font-weight: normal; font-size: 0.85em; color: var(--text-secondary);">(UPI ID or UTR)</span></label>
-                        <input type="text" id="transaction_number" name="transaction_number" class="input-control" required placeholder="e.g. 12 Digit Number" pattern="[a-zA-Z0-9]{12}">
-                    </div>
-                </div>
-
-                <!-- Container for dynamically added team members -->
-                <div id="dynamic-members-container"></div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%; height: 55px; font-size: 1rem; margin-top: 20px;">Confirm Registration</button>
-            </form>
-            
-            <div id="responseMessage"></div>
-        </div>
-    </main>
+    </section>
+</main>
 
     <footer>
         <p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p>
     </footer>
 
-    <script src="script.js?v=2.0"></script>
+    <script src="script.js?v=2.1"></script>
 
     <!-- Script added to handle dynamic participant field generation professionally -->
     <script>
