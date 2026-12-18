@@ -75,8 +75,8 @@
 (() => {
 'use strict';
 const SB_URL='https://uinvowtypvcscnbmpfct.supabase.co';
-const APP_ORIGIN='https://jido-industrialautomation.vercel.app';
-const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+const APP_ORIGIN=location.origin;
+const SB_KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';
 const $=id=>document.getElementById(id);
 const form=$('authForm'), message=$('authMessage'), submit=$('authSubmit');
 let mode='login', recoveryVerified=false, resendCooldownTimer=null, resendCooldownEnd=0;
@@ -121,8 +121,8 @@ async function getClient(){
   if(client)return client;
   if(!libraryPromise)libraryPromise=(async()=>{
     if(!window.supabase?.createClient){
-      try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
-      catch(first){await loadScript('https://unpkg.com/@supabase/supabase-js@2');}
+      try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1');}
+      catch(first){await loadScript('https://unpkg.com/@supabase/supabase-js@2.49.1');}
     }
     if(!window.supabase?.createClient)throw new Error('The secure sign-in library did not load. Check your internet connection and refresh.');
     client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
@@ -260,8 +260,10 @@ form.addEventListener('submit',async event=>{
   }catch(error){
     console.error('JIDO authentication:',error);
     let msg=error?.message||'Authentication could not be completed.';
+    if(error?.status===0||/failed to fetch|networkerror|load failed/i.test(msg))msg='JIDO could not reach the Supabase account service from this browser. Check whether your network can access uinvowtypvcscnbmpfct.supabase.co, then retry. No account or password was changed.';
+    if(error?.status===429)msg='Too many email requests were made. Wait a few minutes before requesting another code.';
     if(mode==='login'&&error?.code==='invalid_credentials'){
-      msg=email===adminEmail?'The designated JIDO admin email has no account registered in this Supabase project yet. Use Create account with this exact email, complete verification, and then sign in with the password you created.':'Email or password was not accepted. Use “Forgot password?” to reset it, or “Sign in with an email code” to sign in without your password. Check your Inbox and Junk / Spam folder.';
+      msg='No matching sign-in was accepted. If you have not created a JIDO account yet, choose Create account and verify your email. If you already have an account, check your password or use Forgot password. Check your Inbox and Junk / Spam folder for verification emails.';
     }
     setMessage(msg,'error');
   }finally{setBusy(false);}
