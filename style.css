@@ -2069,3 +2069,5 @@ h2::after { background: linear-gradient(90deg,#d8b779,rgba(216,183,121,0)); }
  .cms-registration-panel{padding:30px 18px}
 }
 @media(prefers-reduced-motion:reduce){.apply-event-card,.apply-event-button{transition:none}.apply-event-card:hover,.apply-event-button:not(:disabled):hover{transform:none}}
+
+.cms-registration-panel form[hidden],.cms-reg-auth-notice[hidden]{display:none!important}
