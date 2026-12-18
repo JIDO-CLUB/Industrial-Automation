@@ -27,7 +27,7 @@ function initializeAccountLink() {
 }
 
 const JIDO_SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
-const JIDO_PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+const JIDO_PUBLIC_KEY = 'sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';
 async function loadPublicSiteContent(){
  const targets=document.querySelectorAll('[data-jido-content]');
  const link=document.querySelector('[data-jido-whatsapp-link]');
@@ -469,7 +469,7 @@ function initializeEventForm() {
     const form = document.getElementById('modernEventForm');
     const responseBox = document.getElementById('responseMessage');
     const SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
+    const SUPABASE_ANON_KEY = 'sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';
     const MAILER_URL = SUPABASE_URL + '/functions/v1/jido-mailer';
 
     async function mailer(action, values = {}) {
