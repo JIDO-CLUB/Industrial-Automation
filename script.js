@@ -121,60 +121,76 @@ function highlightCurrentPage() {
 async function fetchEventsForSlider() {
     const sliderContainer = document.getElementById('dynamic-slider');
     if (!sliderContainer) return;
-    const controlsContainer = sliderContainer.querySelector('.slider-controls');
-    try {
-        // Use the existing structured CMS endpoint instead of downloading and
-        // parsing the complete events page just to populate the homepage.
-        const events = await fetchPublishedCmsEvents();
-        const recentEvents = events.slice(0, 5);
-        const fragment = document.createDocumentFragment();
 
-        recentEvents.forEach((event, index) => {
+    const controlsContainer = sliderContainer.querySelector('.slider-controls');
+
+    try {
+        // Keep the homepage slideshow connected to the same published event
+        // cards that visitors see on events.html. This preserves its existing
+        // posters even when no CMS events have been created yet.
+        const response = await fetch('events.html', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('Could not load the JIDO events page.');
+
+        const htmlText = await response.text();
+        const parser = new DOMParser();
+        const eventsDocument = parser.parseFromString(htmlText, 'text/html');
+        const eventCards = Array.from(eventsDocument.querySelectorAll('.event-grid .event-card'));
+
+        const slides = document.createDocumentFragment();
+        const recentEvents = eventCards
+            .filter((card) => card.querySelector('.hidden-title')?.textContent.trim()
+                && card.querySelector('.card-img-top')?.getAttribute('src'))
+            .slice(0, 5);
+
+        recentEvents.forEach((card, index) => {
+            const title = card.querySelector('.hidden-title').textContent.trim();
+            const imgSrc = card.querySelector('.card-img-top').getAttribute('src');
+            const description = card.querySelector('.hidden-desc p:nth-of-type(2)')
+                ?.textContent.trim() || 'Join us for this JIDO event.';
+            const shortDescription = description.length > 100
+                ? description.slice(0, 100) + '…'
+                : description;
+
             const slide = document.createElement('div');
             slide.className = 'slide' + (index === 0 ? ' active' : '');
-            if (event.poster_path) {
-                const image = document.createElement('img');
-                image.className = 'slide-image';
-                image.src = cmsAsset(event.poster_path);
-                image.alt = event.title || 'JIDO event';
-                image.loading = index === 0 ? 'eager' : 'lazy';
-                image.decoding = 'async';
-                if (index === 0) image.fetchPriority = 'high';
-                slide.appendChild(image);
-            }
+
+            const image = document.createElement('img');
+            image.src = imgSrc;
+            image.alt = title;
+            image.className = 'slide-image';
+            image.loading = index === 0 ? 'eager' : 'lazy';
+            image.decoding = 'async';
+            if (index === 0) image.fetchPriority = 'high';
+
             const overlay = document.createElement('div');
             overlay.className = 'slide-overlay';
+
             const content = document.createElement('div');
             content.className = 'slide-content';
+
             const heading = document.createElement('h3');
-            heading.textContent = event.title || 'JIDO';
+            heading.textContent = title;
+
             const summary = document.createElement('p');
-            const rawSummary = event.summary || event.description || 'Explore the latest from JIDO.';
-            summary.textContent = rawSummary.length > 130 ? rawSummary.slice(0, 127) + '…' : rawSummary;
+            summary.textContent = shortDescription;
+
             content.append(heading, summary);
-            slide.append(overlay, content);
-            fragment.appendChild(slide);
+            slide.append(image, overlay, content);
+            slides.appendChild(slide);
         });
 
-        if (recentEvents.length) {
-            sliderContainer.replaceChildren(fragment);
-            if (controlsContainer) sliderContainer.appendChild(controlsContainer);
-            initializeSlider();
-        } else {
-            const empty = document.createElement('div');
-            empty.className = 'slide active';
-            const content = document.createElement('div');
-            content.className = 'slide-content';
-            const heading = document.createElement('h3');
-            heading.textContent = 'Engineering in motion.';
-            content.appendChild(heading);
-            empty.appendChild(content);
-            sliderContainer.replaceChildren(empty);
+        if (!recentEvents.length) {
+            throw new Error('No event posters were found on the JIDO events page.');
         }
-    } catch (error) {
-        console.error('Error loading JIDO slider:', error);
-        // Preserve the page if the CMS is temporarily unavailable.
+
+        // Replace only the slides; keep the original controls and slideshow UI.
+        sliderContainer.replaceChildren(slides);
+        if (controlsContainer) sliderContainer.appendChild(controlsContainer);
         initializeSlider();
+    } catch (error) {
+        console.error('Error loading JIDO homepage slideshow:', error);
+        // Do not replace the homepage with an empty/text-only slide on failure.
+        // Leave the page and its existing controls intact.
     }
 }
 
