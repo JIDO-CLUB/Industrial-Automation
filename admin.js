@@ -24,13 +24,13 @@ async function optimizeEventImage(file){
   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
   if(!blob||blob.type!=='image/webp'||blob.size>=file.size)return file;
-  const stem=file.name.replace(/\\.[^.]+$/,'');
+  const stem=file.name.replace(/\.[^.]+$/,'');
   return new File([blob],stem+'.webp',{type:'image/webp',lastModified:Date.now()});
  }finally{if(typeof bitmap.close==='function')bitmap.close();}
 }
 async function upload(file,prefix){
  if(!file)return null;
- if(!/^image\\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Images must be JPG, PNG or WebP and under 10 MB.');
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Images must be JPG, PNG or WebP and under 10 MB.');
  const optimized=await optimizeEventImage(file);
  const path=prefix+'/'+crypto.randomUUID()+'-'+optimized.name.replace(/[^a-zA-Z0-9._-]/g,'-');
  const {error}=await sb.storage.from('jido-event-assets').upload(path,optimized,{upsert:false,contentType:optimized.type});
