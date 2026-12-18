@@ -1,4 +1,4 @@
-const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';const sb=window.supabase.createClient(SUPABASE_URL,KEY);const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[];
+const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';const sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[];
 const notice=(msg,bad=false)=>{$('adminNotice').textContent=msg;$('adminNotice').style.color=bad?'#f0a49a':'#d8c08e';};
 async function boot(){
  try{
@@ -6,8 +6,15 @@ async function boot(){
   if(!session){notice('Sign in with the designated, verified JIDO admin account. Redirecting…',true);location.replace('auth.html?admin=required');return;}
   const {data:userData,error:userErr}=await sb.auth.getUser();
   const user=userData?.user;
-  if(userErr||!user||user.email?.toLowerCase()!=='bl.sc.u4aie25038@bl.students.amrita.edu'||!(user.email_confirmed_at||user.confirmed_at)){
-   await sb.auth.signOut();notice('This account is not the verified JIDO administrator. Redirecting to Student Access…',true);location.replace('auth.html?admin=required');return;
+  if(userErr||!user){
+   notice('Your account could not be verified. Please sign in again.',true);
+   location.replace('auth.html?admin=required');
+   return;
+  }
+  if(user.email?.toLowerCase()!=='bl.sc.u4aie25038@bl.students.amrita.edu'||!(user.email_confirmed_at||user.confirmed_at)){
+   notice('Administrator access is restricted. Your student account remains signed in; returning you to the public JIDO site.',true);
+   location.replace('index.html?admin=restricted');
+   return;
   }
   $('adminIdentity').textContent=user.email;
   await Promise.all([loadEvents(),loadSiteContent()]);
