@@ -204,6 +204,7 @@ form.addEventListener('submit',async event=>{
       const type=mode==='verify-signup'?'email':'recovery';
       const {data,error}=await sb.auth.verifyOtp({email,token,type});
       if(error)throw error;
+      if(!data?.user||!data?.session){throw new Error('The code was not verified by Supabase. Please request a new code and try again.');}
       if(mode==='verify-signup'){
         let welcomeSent=false;
         try{
