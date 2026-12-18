@@ -63,8 +63,8 @@ function openCmsRegistration(event) {
  const msg=modal.querySelector('#cmsRegistrationMessage');msg.textContent='';modal.classList.add('open');
  modal.querySelector('#cmsRegistrationForm').onsubmit=async e=>{
   e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');const data=Object.fromEntries(new FormData(e.currentTarget).entries());
-  const email=String(data.email||'').trim().toLowerCase(),parts=email.split('@'),chunks=(parts[0]||'').split('.');
-  const valid=parts.length===2&&parts[1]==='bl.students.amrita.edu'&&chunks.length===3&&chunks[0]==='bl'&&/^[a-z0-9]{2}$/i.test(chunks[1])&&chunks[2].startsWith('u4')&&chunks[2].length===9&&/^[a-z0-9]{3}2[a-z0-9]{4}$/i.test(chunks[2].slice(2));
+  const email=String(data.email||'').trim().toLowerCase();
+  const valid=/^bl\.[a-z0-9]{2}\.u4[a-z0-9]{3}2[a-z0-9]{4}@bl\.students\.amrita\.edu$/i.test(email);
   if(!valid){msg.textContent='Use your official Amrita student email.';return;}
   const name=String(data.full_name||data.name||'').trim();if(name.length<2){msg.textContent='Please include a Full name field and enter your name.';return;}
   delete data.email;button.disabled=true;button.textContent='Submitting…';
