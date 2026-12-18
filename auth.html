@@ -79,7 +79,7 @@ const APP_ORIGIN='https://jido-industrialautomation.vercel.app';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpbnZvd3R5cHZjc2NuYm1wZmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyMTMxMDgsImV4cCI6MjA5Mjc4OTEwOH0.eYwnLWfnas3fu5wVP98ARjNoAfGfK2HnFjZmN-oud8E';
 const $=id=>document.getElementById(id);
 const form=$('authForm'), message=$('authMessage'), submit=$('authSubmit');
-let mode='login', recoveryVerified=false;
+let mode='login', recoveryVerified=false, resendCooldownTimer=null, resendCooldownEnd=0;
 let client=null, libraryPromise=null;
 const adminEmail='bl.sc.u4aie25038@bl.students.amrita.edu';
 const emailPattern=/^[^\s@]+@bl\.students\.amrita\.edu$/i;
@@ -281,7 +281,7 @@ $('resendOtp').addEventListener('click',async()=>{
     startResendCooldown();
     setMessage('A new verification code has been requested. Check your Inbox and Junk / Spam folder.','success');
   }catch(error){setMessage(error.message||'Could not resend the code.','error');}
-  finally{$('resendOtp').disabled=false;}
+  finally{if(!resendCooldownTimer)$('resendOtp').disabled=false;}
 });
 $('forgotPassword').addEventListener('click',async()=>{
   const email=$('email').value.trim().toLowerCase();
