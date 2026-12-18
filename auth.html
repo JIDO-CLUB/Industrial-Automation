@@ -342,6 +342,8 @@ setMode(mode);
       setMessage('Secure sign-in confirmed. Opening your JIDO account…','success');
       location.replace(signedInEmail===adminEmail?'admin.html':'profile.html');
       return;
+    }else if(params.has('admin')){
+      setMessage('JIDO Command Centre access: sign in with the designated admin email. If it has not been registered in this Supabase project yet, use Create account with that exact address, verify it, then sign in.','success');
     }else if(params.has('confirmed')){
       setMessage('Email confirmed. You can now sign in.','success');
     }else{
