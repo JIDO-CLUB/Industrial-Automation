@@ -235,51 +235,129 @@ async function openCmsRegistration(event) {
 }
 
 function initializeApplyEventButtons() {
- const container=document.getElementById('applyEventChoices'),description=document.getElementById('applyEventsDescription');
+ const container=document.getElementById('applyEventChoices');
+ const description=document.getElementById('applyEventsDescription');
  if(!container)return;
- const showDisabled=(title,copy,status)=>{
+
+ const showState=(message,type='empty')=>{
   container.replaceChildren();
-  const card=document.createElement('article');card.className='apply-event-card apply-event-placeholder';
-  const mark=document.createElement('div');mark.className='apply-event-placeholder-mark';mark.setAttribute('aria-hidden','true');mark.textContent='J';
-  const body=document.createElement('div');body.className='apply-event-card-copy';
-  const badge=document.createElement('span');badge.className='apply-event-status';badge.textContent=status;
-  const heading=document.createElement('h4');heading.textContent=title;
-  const text=document.createElement('p');text.textContent=copy;body.append(badge,heading,text);
-  const button=document.createElement('button');button.type='button';button.className='apply-event-button';button.disabled=true;button.textContent='Applications unavailable';
-  card.append(mark,body,button);container.appendChild(card);
+  container.classList.remove('has-events');
+  const note=document.createElement('p');
+  note.className='apply-list-state'+(type==='error'?' is-error':'');
+  note.textContent=message;
+  container.appendChild(note);
  };
- const dateLabel=value=>{if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date);};
+
+ const dateLabel=value=>{
+  if(!value)return '';
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date);
+ };
+
+ const addMetaItem=(parent,label,value)=>{
+  if(!value)return;
+  const item=document.createElement('div');
+  item.className='apply-event-meta-item';
+  const key=document.createElement('span');
+  key.className='apply-event-meta-label';
+  key.textContent=label;
+  const content=document.createElement('span');
+  content.className='apply-event-meta-value';
+  content.textContent=value;
+  item.append(key,content);
+  parent.appendChild(item);
+ };
+
  container.setAttribute('aria-busy','true');
  fetchPublishedCmsEvents().then(events=>{
   if(!Array.isArray(events)||events.length===0){
-   showDisabled('No events published yet','There are no published JIDO events available for application at the moment. Please check again soon.','NO EVENTS');
-   if(description)description.textContent='Applications will open here when a JIDO event is published.';
+   showState('New JIDO opportunities will be announced here.');
+   if(description)description.textContent='Check back for upcoming events and application openings.';
    return;
   }
-  container.replaceChildren();let openCount=0;
+
+  container.replaceChildren();
+  container.classList.add('has-events');
+  let openCount=0;
+
   events.forEach(event=>{
-   const isOpen=event.registration_open===true;if(isOpen)openCount++;
-   const card=document.createElement('article');card.className='apply-event-card';
-   const media=document.createElement('div');media.className='apply-event-media';
-   if(event.poster_path){const poster=document.createElement('img');poster.src=cmsAsset(event.poster_path);poster.alt=(event.title||'JIDO event')+' poster';poster.loading='lazy';poster.decoding='async';media.appendChild(poster);}else{const posterMark=document.createElement('span');posterMark.textContent='JIDO / INDUSTRIAL AUTOMATION';media.appendChild(posterMark);}
-   const header=document.createElement('div');header.className='apply-event-card-head';
-   const badge=document.createElement('span');badge.className='apply-event-status '+(isOpen?'is-open':'is-closed');badge.textContent=isOpen?'APPLICATIONS OPEN':'REGISTRATION CLOSED';
-   const category=document.createElement('span');category.className='apply-event-category';category.textContent=event.category||'JIDO EVENT';header.append(badge,category);
-   const title=document.createElement('h4');title.textContent=event.title||'JIDO Event';
-   const summary=document.createElement('p');summary.className='apply-event-summary';summary.textContent=event.summary||event.description||'Explore this JIDO event and submit your application.';
-   const details=document.createElement('p');details.className='apply-event-details';const parts=[dateLabel(event.event_date),event.venue].filter(Boolean);details.textContent=parts.length?parts.join(' · '):'Event details available on application.';
-   const button=document.createElement('button');button.type='button';button.className='apply-event-button';button.disabled=!isOpen;button.textContent=isOpen?'Apply for this event ↗':'Applications closed';
+   const isOpen=event.registration_open===true;
+   if(isOpen)openCount++;
+
+   const card=document.createElement('article');
+   card.className='apply-event-card';
+
+   const media=document.createElement('div');
+   media.className='apply-event-media';
+   if(event.poster_path){
+    const poster=document.createElement('img');
+    poster.src=cmsAsset(event.poster_path);
+    poster.alt=(event.title||'JIDO event')+' poster';
+    poster.loading='lazy';
+    poster.decoding='async';
+    media.appendChild(poster);
+   }else{
+    const posterMark=document.createElement('span');
+    posterMark.textContent='JIDO / INDUSTRIAL AUTOMATION';
+    media.appendChild(posterMark);
+   }
+
+   const head=document.createElement('div');
+   head.className='apply-event-card-head';
+   const badge=document.createElement('span');
+   badge.className='apply-event-status '+(isOpen?'is-open':'is-closed');
+   badge.textContent=isOpen?'APPLICATIONS OPEN':'REGISTRATION CLOSED';
+   const category=document.createElement('span');
+   category.className='apply-event-category';
+   category.textContent=event.category||'JIDO EVENT';
+   head.append(badge,category);
+
+   const title=document.createElement('h4');
+   title.textContent=event.title||'JIDO Event';
+
+   const summary=document.createElement('p');
+   summary.className='apply-event-summary';
+   summary.textContent=event.summary||event.description||'Explore this JIDO event and apply using your verified student account.';
+
+   const meta=document.createElement('div');
+   meta.className='apply-event-meta';
+   addMetaItem(meta,'DATE',dateLabel(event.event_date));
+   addMetaItem(meta,'VENUE',event.venue);
+   if(!meta.childElementCount){
+    const pending=document.createElement('span');
+    pending.className='apply-event-meta-pending';
+    pending.textContent='Event details will be shared soon';
+    meta.appendChild(pending);
+   }
+
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='apply-event-button'+(isOpen?'':' is-closed-button');
+   button.disabled=!isOpen;
+   const buttonLabel=document.createElement('span');
+   buttonLabel.textContent=isOpen?'Apply now':'Applications closed';
+   const buttonArrow=document.createElement('span');
+   buttonArrow.className='apply-event-button-arrow';
+   buttonArrow.setAttribute('aria-hidden','true');
+   buttonArrow.textContent='↗';
+   button.append(buttonLabel,buttonArrow);
    if(isOpen)button.addEventListener('click',()=>openCmsRegistration(event));
-   card.append(media,header,title,summary,details,button);container.appendChild(card);
+
+   card.append(media,head,title,summary,meta,button);
+   container.appendChild(card);
   });
-  if(description)description.textContent=openCount?(openCount===1?'One event is accepting applications. Select its button to continue.':openCount+' events are accepting applications. Choose the event you want to apply for.'):'Published events are listed below, but their registrations are currently closed.';
+
+  if(description){
+   description.textContent=openCount
+    ?(openCount===1?'One event is accepting applications. Sign in with your JIDO account to apply.':openCount+' events are accepting applications. Sign in with your JIDO account to apply.')
+    :'Published events are shown below. Applications are currently closed.';
+  }
  }).catch(error=>{
   console.error('JIDO Apply events could not be loaded:',error);
-  showDisabled('Events could not be loaded','The event list could not be reached. Refresh this page or try again shortly.','CONNECTION ISSUE');
-  if(description)description.textContent='JIDO could not check event availability. No application can be submitted until the event list loads.';
+  showState('JIDO opportunities are temporarily unavailable. Please refresh and try again.','error');
+  if(description)description.textContent='Event availability could not be checked right now.';
  }).finally(()=>container.setAttribute('aria-busy','false'));
 }
-
 function cmsAsset(path) {
     return JIDO_SUPABASE_URL + '/storage/v1/object/public/jido-event-assets/' + String(path || '').split('/').map(encodeURIComponent).join('/');
 }
