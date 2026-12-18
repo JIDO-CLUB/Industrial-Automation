@@ -21,10 +21,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initializeAccountLink() {
     const nav = document.querySelector('.nav-links');
-    if (!nav || nav.querySelector('[data-jido-account]')) return;
-    const item = document.createElement('li');
-    item.innerHTML = '<a href="auth.html" data-jido-account>Student Access ↗</a>';
-    nav.appendChild(item);
+    if (!nav) return;
+
+    let item = nav.querySelector('[data-jido-account]');
+    if (!item) {
+        item = document.createElement('li');
+        item.innerHTML = '<a href="auth.html" data-jido-account>Student Access ↗</a>';
+        nav.appendChild(item);
+    }
+
+    const accountLink = item.matches('a') ? item : item.querySelector('a');
+    if (accountLink) accountLink.setAttribute('aria-label', 'Student account access');
+
+    const syncNavigation = user => {
+        const signedIn = Boolean(user && user.id && user.email);
+        if (accountLink) {
+            accountLink.href = signedIn ? 'profile.html' : 'auth.html';
+            accountLink.textContent = signedIn ? 'My Profile' : 'Student Access ↗';
+            accountLink.title = signedIn ? 'Open your JIDO profile' : 'Sign in to your JIDO account';
+            accountLink.setAttribute('aria-label', signedIn ? 'Open my JIDO profile' : 'Student account access');
+        }
+
+        const isVerifiedAdmin = signedIn
+            && String(user.email).trim().toLowerCase() === JIDO_ADMIN_EMAIL
+            && Boolean(user.email_confirmed_at || user.confirmed_at);
+        let adminItem = nav.querySelector('[data-jido-admin-item]');
+        if (isVerifiedAdmin && !adminItem) {
+            adminItem = document.createElement('li');
+            adminItem.dataset.jidoAdminItem = '';
+            adminItem.innerHTML = '<a href="admin.html" data-jido-admin>Command Centre ↗</a>';
+            nav.insertBefore(adminItem, item);
+        } else if (!isVerifiedAdmin && adminItem) {
+            adminItem.remove();
+        }
+    };
+
+    syncNavigation(null);
+    getJidoSiteAuthClient().then(async sb => {
+        const { data, error } = await sb.auth.getSession();
+        if (error) throw error;
+        syncNavigation(data?.session?.user || null);
+        sb.auth.onAuthStateChange((_event, session) => {
+            syncNavigation(session?.user || null);
+        });
+    }).catch(error => {
+        console.warn('JIDO account navigation could not check the current session:', error);
+    });
 }
 
 const JIDO_SUPABASE_URL = 'https://uinvowtypvcscnbmpfct.supabase.co';
@@ -49,17 +91,49 @@ async function fetchPublishedCmsEvents() {
     return response.json();
 }
 
-let jidoApplyAuthClient = null;
-function getJidoApplyAuthClient() {
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        throw new Error('The secure account service could not load. Refresh the page and try again.');
+const JIDO_ADMIN_EMAIL = 'bl.sc.u4aie25038@bl.students.amrita.edu';
+let jidoSiteAuthClient = null;
+let jidoSiteAuthClientPromise = null;
+
+function loadJidoAuthScript(src) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => {
+            script.remove();
+            reject(new Error('Could not load the JIDO account service.'));
+        };
+        document.head.appendChild(script);
+    });
+}
+
+async function getJidoSiteAuthClient() {
+    if (jidoSiteAuthClient) return jidoSiteAuthClient;
+    if (!jidoSiteAuthClientPromise) {
+        jidoSiteAuthClientPromise = (async () => {
+            if (!window.supabase?.createClient) {
+                try {
+                    await loadJidoAuthScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1');
+                } catch (firstError) {
+                    await loadJidoAuthScript('https://unpkg.com/@supabase/supabase-js@2.49.1');
+                }
+            }
+            if (!window.supabase?.createClient) {
+                throw new Error('The secure account service could not load. Refresh the page and try again.');
+            }
+            jidoSiteAuthClient = window.supabase.createClient(JIDO_SUPABASE_URL, JIDO_PUBLIC_KEY, {
+                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+            });
+            return jidoSiteAuthClient;
+        })();
     }
-    if (!jidoApplyAuthClient) {
-        jidoApplyAuthClient = window.supabase.createClient(JIDO_SUPABASE_URL, JIDO_PUBLIC_KEY, {
-            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
-        });
-    }
-    return jidoApplyAuthClient;
+    return jidoSiteAuthClientPromise;
+}
+
+async function getJidoApplyAuthClient() {
+    return getJidoSiteAuthClient();
 }
 
 async function openCmsRegistration(event) {
@@ -112,7 +186,7 @@ async function openCmsRegistration(event) {
 
     let signedInUser = null;
     try {
-        const sb = getJidoApplyAuthClient();
+        const sb = await getJidoApplyAuthClient();
         const { data: sessionData, error: sessionError } = await sb.auth.getSession();
         if (sessionError) throw sessionError;
         const initialSession = sessionData?.session || null;
