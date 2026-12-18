@@ -6,11 +6,13 @@
     <title>Apply | JIDO</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script src="jido-loader.js" defer></script>
     <link rel="icon" type="image/png" href="jidohomelogo.jpg">
+    <script src="jido-loader.js" defer></script>
 </head>
 <body>
-<div id="jido-entry-loader" role="status" aria-label="Loading JIDO"><div><img class="jido-loader-mark" src="jidologo.png" alt="JIDO"><div class="jido-loader-rule" aria-hidden="true"></div></div></div>
+    <div id="jido-entry-loader" role="status" aria-label="Loading JIDO">
+        <div><img class="jido-loader-mark" src="jidologo.png" alt="JIDO"><div class="jido-loader-rule" aria-hidden="true"></div></div>
+    </div>
     <header>
     <div class="logo">
         <img src="jidologo.png" alt="JIDO Logo">
@@ -57,94 +59,38 @@
         </div>
     </nav>
     </header>
-
     <main class="apply-page-main">
-    <section class="apply-page-shell">
-        <header class="apply-options-header">
-            <span class="apply-page-kicker">JIDO / OPEN APPLICATIONS</span>
-            <h2>Join Our Movement</h2>
-            <p>Choose an open JIDO event below. Each event has its own application form.</p>
-        </header>
-        <div class="apply-programme-layout">
-            <section class="apply-event-section section-box" aria-labelledby="applyEventHeading">
+        <section class="apply-page-shell" aria-labelledby="applyPageTitle">
+            <header class="apply-options-header">
+                <span class="apply-page-kicker">JIDO / OPPORTUNITIES</span>
+                <h2 id="applyPageTitle">Join Our Movement</h2>
+                <p>Explore current JIDO events and apply using your verified student account.</p>
+            </header>
+            <section class="apply-event-section" aria-labelledby="applyEventHeading">
                 <div class="apply-section-heading">
-                    <div><span class="apply-section-kicker">EVENT ACCESS</span><h3 id="applyEventHeading">Apply for an event</h3></div>
+                    <div><span class="apply-section-kicker">EVENT ACCESS</span><h3 id="applyEventHeading">Open applications</h3></div>
                     <span class="apply-section-mark" aria-hidden="true">01</span>
                 </div>
                 <p class="apply-section-intro" id="applyEventsDescription">Checking published JIDO events and registration availability…</p>
                 <div id="applyEventChoices" class="apply-event-grid" aria-live="polite" aria-busy="true">
                     <article class="apply-event-card apply-event-placeholder">
                         <div class="apply-event-placeholder-mark" aria-hidden="true">J</div>
-                        <div class="apply-event-card-copy"><span class="apply-event-status">CONNECTING</span><h4>Loading available events</h4><p>Event applications will appear here automatically.</p></div>
+                        <div class="apply-event-card-copy"><span class="apply-event-status">CONNECTING</span><h4>Loading available events</h4><p>Published event applications will appear here.</p></div>
                         <button class="apply-event-button" type="button" disabled>Loading events…</button>
                     </article>
                 </div>
             </section>
-            <aside class="apply-executive-section section-box">
-                <span class="apply-section-kicker">JIDO / TEAM</span>
-                <h3>Executive applications</h3>
-                <p>Executive recruitment is currently closed. Follow JIDO announcements for the next intake.</p>
-                <button class="btn btn-secondary apply-executive-button" type="button" disabled>Apply for Executive · Closed</button>
-            </aside>
-        </div>
-    </section>
-</main>
-
+            <section class="apply-executive-strip" aria-label="Executive recruitment status">
+                <div><span class="apply-section-kicker">JIDO / THE TEAM</span><h3>Executive recruitment</h3><p>Executive applications are currently closed. Watch our announcements for the next intake.</p></div>
+                <span class="apply-closed-pill">Currently closed</span>
+            </section>
+        </section>
+    </main>
     <footer>
         <p>&copy; 2026 JIDO - The Industrial Automation Club. All rights reserved.</p>
     </footer>
-
-    <script src="script.js?v=2.1"></script>
-
-    <!-- Script added to handle dynamic participant field generation professionally -->
-    <script>
-        document.getElementById('participants').addEventListener('change', function() {
-            const count = parseInt(this.value);
-            const container = document.getElementById('dynamic-members-container');
-            
-            // Clear out any previously generated fields to prevent duplicates
-            container.innerHTML = ''; 
-
-            // Generate fields if there are 2 or more participants
-            for (let i = 2; i <= count; i++) {
-                const memberHTML = `
-                    <div class="member-section" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
-                        <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: #333;">Participant ${i} Details</h3>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="first_name_${i}">Full Name</label>
-                                <input type="text" id="first_name_${i}" name="first_name_${i}" class="input-control" style="width:500px;" required placeholder="Participant ${i} First Name">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="phone_number_${i}">Phone Number</label>
-                                <input type="tel" id="phone_number_${i}" name="phone_number_${i}" class="input-control" required placeholder="9876543210" pattern="[0-9]{10}">
-                            </div>
-                            <div class="form-group">
-                                <label for="college_email_${i}">College Email ID</label>
-                                <input type="email" id="college_email_${i}" name="college_email_${i}" class="input-control" required placeholder="member${i}@college.edu">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="branch_${i}">Branch</label>
-                                <input type="text" id="branch_${i}" name="branch_${i}" class="input-control" required placeholder="Robotics & Automation (RAE,AIE,ECE)">
-                            </div>
-                            <div class="form-group">
-                                <label for="roll_number_${i}">Roll Number</label>
-                                <input type="text" id="roll_number_${i}" name="roll_number_${i}" class="input-control" required placeholder="BL.SC.U4AIE2300${i}">
-                            </div>
-                        </div>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', memberHTML);
-            }
-        });
-    </script>
-<script src="jido-contact.js?v=1.0" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+    <script src="script.js?v=2.2"></script>
+    <script src="jido-contact.js?v=1.0" defer></script>
 </body>
 </html>
