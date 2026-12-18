@@ -11,7 +11,32 @@ function clearEditor(){$('eventEditor').reset();$('eventId').value='';$('eventCa
 $('newEvent').onclick=clearEditor;$('cancelEdit').onclick=clearEditor;$('refreshEvents').onclick=loadEvents;
 $('eventTitle').addEventListener('input',()=>{if(!$('eventId').value)$('eventSlug').value=$('eventTitle').value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');});
 $('eventPoster').onchange=()=>{const f=$('eventPoster').files[0];if(f)$('posterPreview').innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="Poster preview">';};
-async function upload(file,prefix){if(!file)return null;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Images must be JPG, PNG or WebP and under 10 MB.');const path=prefix+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const {error}=await sb.storage.from('jido-event-assets').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;}
+async function optimizeEventImage(file){
+ if(file.size<=400*1024||typeof createImageBitmap!=='function')return file;
+ const bitmap=await createImageBitmap(file);
+ try{
+  const maxEdge=1800,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext('2d');
+  if(!context)return file;
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+  if(!blob||blob.type!=='image/webp'||blob.size>=file.size)return file;
+  const stem=file.name.replace(/\\.[^.]+$/,'');
+  return new File([blob],stem+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }finally{if(typeof bitmap.close==='function')bitmap.close();}
+}
+async function upload(file,prefix){
+ if(!file)return null;
+ if(!/^image\\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Images must be JPG, PNG or WebP and under 10 MB.');
+ const optimized=await optimizeEventImage(file);
+ const path=prefix+'/'+crypto.randomUUID()+'-'+optimized.name.replace(/[^a-zA-Z0-9._-]/g,'-');
+ const {error}=await sb.storage.from('jido-event-assets').upload(path,optimized,{upsert:false,contentType:optimized.type});
+ if(error)throw error;
+ return path;
+}
 $('eventEditor').onsubmit=async e=>{e.preventDefault();try{notice('Saving event…');const id=$('eventId').value;const poster=await upload($('eventPoster').files[0],'posters');const gallery=Array.from($('eventGallery').files);const uploaded=[];for(const file of gallery)uploaded.push(await upload(file,'gallery'));const title=$('eventTitle').value.trim(),slug=$('eventSlug').value.trim().toLowerCase();if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw new Error('Use a URL slug with lowercase letters, numbers and hyphens.');const fields=$('eventFields').value.split(',').map(x=>x.trim()).filter(Boolean).map((label,i)=>({id:i===0?'full_name':i===1?'phone':'field_'+(i+1),label,type:'text',required:i===0}));const payload={title,slug,category:$('eventCategory').value.trim()||'Event',summary:$('eventSummary').value.trim(),description:$('eventDescription').value.trim(),event_date:$('eventDate').value?new Date($('eventDate').value).toISOString():null,venue:$('eventVenue').value.trim(),poster_path:poster||activeEvent?.poster_path||null,gallery_paths:[...(activeEvent?.gallery_paths||[]),...uploaded],published:$('eventPublished').checked,registration_open:$('eventRegistration').checked,form_fields:fields,updated_at:new Date().toISOString()};let result=id?await sb.from('jido_events').update(payload).eq('id',id):await sb.from('jido_events').insert({...payload,created_by:session.user.id});if(result.error)throw result.error;notice('Event saved successfully.');clearEditor();await loadEvents();}catch(err){notice(err.message||'Unable to save event.',true);}};
 $('eventList').onclick=async e=>{const edit=e.target.dataset.edit,del=e.target.dataset.del,reg=e.target.dataset.reg;if(edit){const v=events.find(x=>x.id===edit);if(!v)return;activeEvent=v;$('eventId').value=v.id;$('eventTitle').value=v.title;$('eventSlug').value=v.slug;$('eventCategory').value=v.category;$('eventSummary').value=v.summary;$('eventDescription').value=v.description;$('eventDate').value=v.event_date?new Date(v.event_date).toISOString().slice(0,16):'';$('eventVenue').value=v.venue;$('eventPublished').checked=v.published;$('eventRegistration').checked=v.registration_open;$('eventFields').value=(v.form_fields||[]).map(x=>x.label).join(', ');$('editorTitle').textContent='Edit event';$('posterPreview').innerHTML=v.poster_path?'<img src="'+sb.storage.from('jido-event-assets').getPublicUrl(v.poster_path).data.publicUrl+'">':'';window.scrollTo({top:0,behavior:'smooth'});}if(del&&confirm('Permanently delete this event and its registrations?')){const {error}=await sb.from('jido_events').delete().eq('id',del);if(error)notice(error.message,true);else{notice('Event deleted.');await loadEvents();$('registrationList').innerHTML='Select an event to view registrations.';}}if(reg)await loadRegistrations(reg);};
 async function loadRegistrations(id){activeEvent=events.find(x=>x.id===id);const {data,error}=await sb.from('jido_event_registrations').select('*').eq('event_id',id).order('created_at',{ascending:false});if(error){notice(error.message,true);return;}const rows=data||[];$('registrationCount').textContent=rows.length;$('registrationList').dataset.event=id;$('registrationList').innerHTML=rows.length?rows.map(r=>'<div class="registration-row"><strong>'+esc(r.full_name)+'</strong><small>'+esc(r.email)+' · '+new Date(r.created_at).toLocaleString()+'</small><small>'+esc(JSON.stringify(r.answers))+'</small></div>').join(''):'<div class="admin-empty">No registrations for this event yet.</div>'; }
