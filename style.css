@@ -2312,3 +2312,10 @@ body:not(.royal-page):not(.admin-page) main.apply-page-main{
  .apply-event-card:hover,.apply-event-button:not(:disabled):hover{transform:none}
 }
 \n/* Scheduled JIDO applications countdown */\n.apply-countdown{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#ead3a4;font-weight:800;white-space:nowrap}\n.apply-event-button.is-countdown-button{background:linear-gradient(105deg,#514632,#766343);border-color:rgba(214,183,125,.3);color:#f0dfbb;cursor:default}\n.apply-event-button.is-countdown-button:hover{transform:none;box-shadow:none}\n.apply-event-status.is-closed:has(.apply-countdown){background:rgba(190,157,101,.12);color:#e2c895}\n
+
+/* Admin header — clear public-site navigation */
+.admin-top-actions{display:flex;gap:14px;align-items:center;color:#9d9a91;font-size:.75rem}
+.admin-visit-site{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid rgba(201,166,106,.42);border-radius:7px;background:rgba(216,183,122,.08);color:#e5cb98;text-decoration:none;font-size:.72rem;font-weight:700;letter-spacing:.025em;white-space:nowrap;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.admin-visit-site:hover{background:rgba(216,183,122,.16);border-color:rgba(201,166,106,.72);transform:translateY(-1px)}
+.admin-visit-site:focus-visible{outline:2px solid #f3d99d;outline-offset:3px}
+@media(max-width:560px){.admin-top{height:auto;min-height:82px;padding:12px 14px;gap:10px}.admin-top-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:66%;font-size:.61rem}.admin-top-actions #adminIdentity{max-width:100%;overflow-wrap:anywhere;text-align:right}.admin-visit-site{min-height:33px;padding:0 9px;font-size:.63rem}.admin-signout{padding:8px 9px;font-size:.65rem}}
