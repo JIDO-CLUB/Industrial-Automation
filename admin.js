@@ -11,7 +11,8 @@ async function boot(){
    location.replace('auth.html?admin=required');
    return;
   }
-  if(user.email?.toLowerCase()!=='bl.sc.u4aie25038@bl.students.amrita.edu'||!(user.email_confirmed_at||user.confirmed_at)){
+  const ADMIN_EMAILS=['bl.sc.u4aie25038@bl.students.amrita.edu','bl.en.u4rae24044@bl.students.amrita.edu','bl.sc.u4aie25241@bl.students.amrita.edu'];
+  if(!ADMIN_EMAILS.includes(user.email?.toLowerCase())||!(user.email_confirmed_at||user.confirmed_at)){
    notice('Administrator access is restricted. Your student account remains signed in; returning you to the public JIDO site.',true);
    location.replace('index.html?admin=restricted');
    return;
