@@ -2319,3 +2319,65 @@ body:not(.royal-page):not(.admin-page) main.apply-page-main{
 .admin-visit-site:hover{background:rgba(216,183,122,.16);border-color:rgba(201,166,106,.72);transform:translateY(-1px)}
 .admin-visit-site:focus-visible{outline:2px solid #f3d99d;outline-offset:3px}
 @media(max-width:560px){.admin-top{height:auto;min-height:82px;padding:12px 14px;gap:10px}.admin-top-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:66%;font-size:.61rem}.admin-top-actions #adminIdentity{max-width:100%;overflow-wrap:anywhere;text-align:right}.admin-visit-site{min-height:33px;padding:0 9px;font-size:.63rem}.admin-signout{padding:8px 9px;font-size:.65rem}}
+
+
+/* JIDO PERFORMANCE PASS — preserve visuals, reduce continuous paint/compositing work */
+/* Keep the industrial grid as a still background; continuously moving a fixed,
+   full-viewport layer adds paint work without affecting site functionality. */
+body:not(.admin-page)::before{animation:none!important}
+/* Remove the decorative travelling highlights; cards and their content remain unchanged. */
+body:not(.admin-page) .section-box::after,
+body:not(.admin-page) .info-card::after,
+body:not(.admin-page) .event-card::after,
+body:not(.admin-page) .member-card::after,
+body:not(.admin-page) .tutorial-card::after,
+body:not(.admin-page) .auth-card::after{display:none!important}
+
+/* Restrict form transitions to the properties that actually change on focus.
+   This avoids asking the browser to interpolate every CSS property. */
+.auth-form input,
+.admin-form input:not([type=checkbox]):not([type=file]),
+.admin-form textarea,
+.modern-form .input-control{
+  transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease!important;
+}
+.royal-submit,.admin-primary,.btn,.cms-register-btn{
+  transition:transform .18s ease,filter .18s ease,background-color .18s ease,border-color .18s ease!important;
+}
+
+@media(max-width:768px){
+  /* Fixed gradient backgrounds and blur layers are costly during mobile scrolling. */
+  body:not(.royal-page):not(.admin-page){background-attachment:scroll!important}
+  .royal-page .auth-site-header{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    background:#0b0e11!important;
+  }
+  .cms-registration-modal{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  /* Keep the slideshow imagery, but avoid the long-running zoom compositor effect. */
+  .slide-image{transform:none!important;transition:none!important}
+  /* The account showcase stays visually intact without continuously animating its orbits. */
+  .showcase-orbit,.art-orbit{animation:none!important}
+  .royal-page .auth-card{animation:none!important}
+  /* Avoid expensive large glow repaints while typing or moving between form fields. */
+  .auth-form input:focus,
+  .admin-form input:focus,
+  .admin-form textarea:focus{
+    box-shadow:0 0 0 2px rgba(200,164,107,.16)!important;
+  }
+  .modern-form .input-control:focus{
+    box-shadow:0 0 0 2px rgba(229,184,94,.12)!important;
+  }
+  .member-card,.event-card,.tutorial-card,.apply-event-card,.apply-event-button{
+    transition: border-color .18s ease,background-color .18s ease!important;
+  }
+  .member-card:hover,.event-card:hover,.tutorial-card:hover,
+  .apply-event-card:hover,.apply-event-button:not(:disabled):hover{
+    transform:none!important;
+    box-shadow:none!important;
+    filter:none!important;
+  }
+}
