@@ -1,4 +1,4 @@
-const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';const sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[];
+const SUPABASE_URL='https://uinvowtypvcscnbmpfct.supabase.co',KEY='sb_publishable_QfHlOLYsUcr2KaztSrux4A_nkbW6atK';const sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});const $=id=>document.getElementById(id);let session=null,events=[],activeEvent=null,posterPath=null,galleryPaths=[],activeRegistrations=[];
 const notice=(msg,bad=false)=>{$('adminNotice').textContent=msg;$('adminNotice').style.color=bad?'#f0a49a':'#d8c08e';};
 async function boot(){
  try{
@@ -78,6 +78,27 @@ $('eventList').onclick=async e=>{const edit=e.target.dataset.edit,del=e.target.d
   await loadEvents();$('registrationList').innerHTML='Select an event to view registrations.';$('registrationList').dataset.event='';
  }catch(error){notice(error.message||'Event could not be deleted.',true);}
 }if(reg)await loadRegistrations(reg);};
-async function loadRegistrations(id){activeEvent=events.find(x=>x.id===id);const {data,error}=await sb.from('jido_event_registrations').select('*').eq('event_id',id).order('created_at',{ascending:false});if(error){notice(error.message,true);return;}const rows=data||[];$('registrationCount').textContent=rows.length;$('registrationList').dataset.event=id;$('registrationList').innerHTML=rows.length?rows.map(r=>'<div class="registration-row"><strong>'+esc(r.full_name)+'</strong><small>'+esc(r.email)+' · '+new Date(r.created_at).toLocaleString()+'</small><small>'+esc(JSON.stringify(r.answers))+'</small></div>').join(''):'<div class="admin-empty">No registrations for this event yet.</div>'; }
-$('exportCsv').onclick=()=>{const rows=Array.from($('registrationList').querySelectorAll('.registration-row'));if(!rows.length){notice('Choose an event with registrations before exporting.',true);return;}const lines=[['Name','Email','Created','Answers'],...rows.map(r=>[r.querySelector('strong').textContent,r.querySelector('small').textContent.split(' · ')[0],r.querySelector('small').textContent.split(' · ').slice(1).join(' · '),r.querySelectorAll('small')[1]?.textContent||''])];const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jido-registrations.csv';a.click();URL.revokeObjectURL(a.href);};
+async function loadRegistrations(id){activeEvent=events.find(x=>x.id===id);const {data,error}=await sb.from('jido_event_registrations').select('*').eq('event_id',id).order('created_at',{ascending:false});if(error){notice(error.message,true);return;}const rows=data||[];activeRegistrations=rows;$('registrationCount').textContent=rows.length;$('registrationList').dataset.event=id;$('registrationList').innerHTML=rows.length?rows.map(r=>'<div class="registration-row"><strong>'+esc(r.full_name)+'</strong><small>'+esc(r.email)+' · '+new Date(r.created_at).toLocaleString()+'</small><small>'+esc(JSON.stringify(r.answers))+'</small></div>').join(''):'<div class="admin-empty">No registrations for this event yet.</div>'; }
+function csvCell(value){
+ const text=String(value??'');
+ const safe=/^[\\s\\u0000-\\u001f]*[=+@-]/.test(text)?("'"+text):text;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+function csvFilename(value){
+ return String(value||'event').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'event';
+}
+$('exportCsv').onclick=()=>{
+ const rows=activeRegistrations;
+ if(!rows.length){notice('Choose an event with registrations before exporting.',true);return;}
+ const fields=Array.isArray(activeEvent?.form_fields)?activeEvent.form_fields:[];
+ const columns=[['Full Name',r=>r.full_name],['Email',r=>r.email],['Phone',r=>r.phone],['Submitted At',r=>new Date(r.created_at).toLocaleString()],...fields.filter(f=>f&&f.id&& !['full_name','name','phone','email'].includes(f.id)).map(f=>[f.label||f.id,r=>r.answers?.[f.id]??''])];
+ const lines=[columns.map(([label])=>label),...rows.map(r=>columns.map(([,value])=>value(r)))];
+ const csv='\\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='jido-'+csvFilename(activeEvent?.title)+'-registrations.csv';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ notice('Excel-friendly CSV exported with separate columns for each registration field.');
+};
 $('signOut').onclick=async()=>{await sb.auth.signOut();location.href='auth.html';};boot();
