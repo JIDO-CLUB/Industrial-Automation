@@ -146,9 +146,9 @@ async function openCmsRegistration(event) {
         modal.className = 'cms-registration-modal';
         modal.innerHTML = '<div class="cms-registration-panel" role="dialog" aria-modal="true" aria-labelledby="cmsRegistrationTitle"><button type="button" class="cms-reg-close" aria-label="Close registration">×</button><span class="cms-reg-kicker">JIDO / EVENT ACCESS</span><h2 id="cmsRegistrationTitle">Apply for this event</h2><p id="cmsRegistrationIntro" class="cms-reg-intro"></p><div id="cmsRegistrationAuthNotice" class="cms-reg-auth-notice" hidden></div><form id="cmsRegistrationForm" hidden><div id="cmsRegistrationFields"></div><label class="cms-reg-email-label">Signed-in student account<input name="email" type="email" autocomplete="email" readonly required></label><button class="cms-reg-submit" type="submit">Submit application ↗</button><p id="cmsRegistrationMessage" role="status" aria-live="polite"></p></form></div>';
         document.body.appendChild(modal);
-        modal.querySelector('.cms-reg-close').onclick = () => modal.classList.remove('open');
-        modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+        modal.querySelector('.cms-reg-close').onclick = () => closeCmsRegistrationModal(modal);
+        modal.onclick = e => { if (e.target === modal) closeCmsRegistrationModal(modal); };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeCmsRegistrationModal(modal); });
     }
 
     const title = modal.querySelector('#cmsRegistrationTitle');
@@ -157,6 +157,8 @@ async function openCmsRegistration(event) {
     const form = modal.querySelector('#cmsRegistrationForm');
     const wrap = modal.querySelector('#cmsRegistrationFields');
     const message = modal.querySelector('#cmsRegistrationMessage');
+    modal.dataset.eventId = event.id;
+    modal.dataset.applicationSubmitted = 'false';
     title.textContent = 'Apply for ' + (event.title || 'this event');
     intro.textContent = [event.summary, event.venue, event.event_date ? new Date(event.event_date).toLocaleString() : null].filter(Boolean).join(' · ');
     authNotice.hidden = true;
@@ -303,9 +305,10 @@ async function openCmsRegistration(event) {
                     throw new Error(errorData.message || 'Application could not be submitted. Please try again.');
                 }
 
+                modal.dataset.applicationSubmitted = 'true';
                 markEventApplied(event.id);
                 button.disabled = true;
-                button.textContent = 'Already Applied';
+                button.textContent = 'Application submitted ✓';
                 message.textContent = 'Application submitted successfully. Your signed-in JIDO account is linked to this registration.';
                 message.className = 'is-success';
                 form.reset();
@@ -483,6 +486,14 @@ function initializeApplyEventButtons() {
   if(description)description.textContent='Event availability could not be checked right now.';
  }).finally(()=>container.setAttribute('aria-busy','false'));
 }
+function closeCmsRegistrationModal(modal) {
+    if (!modal) return;
+    if (modal.dataset.applicationSubmitted === 'true' && modal.dataset.eventId) {
+        markEventApplied(modal.dataset.eventId);
+    }
+    modal.classList.remove('open');
+}
+
 function markEventApplied(eventId) {
     const button = document.querySelector('.apply-event-button[data-event-id="' + eventId + '"]');
     if (!button) return;
