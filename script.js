@@ -205,6 +205,19 @@ async function openCmsRegistration(event) {
             return;
         }
 
+        const { data: existingApplication, error: existingApplicationError } = await sb
+            .from('jido_event_registrations')
+            .select('id')
+            .eq('event_id', event.id)
+            .eq('email', accountEmail)
+            .maybeSingle();
+        if (existingApplicationError) throw existingApplicationError;
+        if (existingApplication) {
+            markEventApplied(event.id);
+            showAuthNotice('You have already applied for this event. Your application is recorded successfully.', null);
+            return;
+        }
+
         const fields = Array.isArray(event.form_fields) ? event.form_fields : [];
         const safeFields = fields.filter(field => field && typeof field === 'object').map((field, index) => {
             const candidate = String(field.id || 'field_' + (index + 1));
@@ -290,22 +303,48 @@ async function openCmsRegistration(event) {
                     throw new Error(errorData.message || 'Application could not be submitted. Please try again.');
                 }
 
+                markEventApplied(event.id);
+                button.disabled = true;
+                button.textContent = 'Already Applied';
                 message.textContent = 'Application submitted successfully. Your signed-in JIDO account is linked to this registration.';
                 message.className = 'is-success';
                 form.reset();
                 accountInput.value = accountEmail;
             } catch (submitError) {
+                if (/already applied/i.test(submitError.message || '')) markEventApplied(event.id);
                 message.textContent = submitError.message || 'Could not submit your application.';
                 message.className = 'is-error';
             } finally {
-                button.disabled = false;
-                button.textContent = 'Submit application ↗';
+                if (!button.textContent.includes('Already Applied')) {
+                    button.disabled = false;
+                    button.textContent = 'Submit application ↗';
+                }
             }
         };
     } catch (error) {
         console.error('JIDO event application account check:', error);
         showAuthNotice(error.message || 'Could not verify your JIDO account. Refresh the page and sign in again.', 'Open Student Access ↗');
     }
+}
+
+async function getAppliedEventIds() {
+    const sb = await getJidoApplyAuthClient();
+    const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session) return new Set();
+
+    const { data: userData, error: userError } = await sb.auth.getUser();
+    if (userError) throw userError;
+    const user = userData?.user;
+    const email = String(user?.email || '').trim().toLowerCase();
+    if (!user || !(user.email_confirmed_at || user.confirmed_at) || !email) return new Set();
+
+    const { data, error } = await sb
+        .from('jido_event_registrations')
+        .select('event_id')
+        .eq('email', email);
+    if (error) throw error;
+    return new Set((data || []).map(row => row.event_id));
 }
 
 function initializeApplyEventButtons() {
@@ -343,7 +382,8 @@ function initializeApplyEventButtons() {
  };
 
  container.setAttribute('aria-busy','true');
- fetchPublishedCmsEvents().then(events=>{
+ fetchPublishedCmsEvents().then(async events=>{
+  const appliedEventIds = await getAppliedEventIds();
   if(!Array.isArray(events)||events.length===0){
    showState('New JIDO opportunities will be announced here.');
    if(description)description.textContent='Check back for upcoming events and application openings.';
@@ -359,6 +399,7 @@ function initializeApplyEventButtons() {
    const isEnabled=event.registration_open===true;
    const isScheduled=isEnabled&&scheduledAt>Date.now();
    const isOpen=isEnabled&&!isScheduled;
+   const isApplied=appliedEventIds.has(event.id);
    if(isOpen)openCount++;
 
    const card=document.createElement('article');
@@ -410,17 +451,19 @@ function initializeApplyEventButtons() {
 
    const button=document.createElement('button');
    button.type='button';
-   button.className='apply-event-button'+(isOpen?'':' is-closed-button');
-   button.disabled=!isOpen;
+   button.className='apply-event-button'+(isOpen&&!isApplied?'':' is-closed-button');
+   button.dataset.eventId=event.id;
+   button.disabled=!isOpen||isApplied;
+   if(isApplied)button.classList.add('is-applied');
    if(isScheduled)button.classList.add('is-countdown-button');
    const buttonLabel=document.createElement('span');
-   buttonLabel.textContent=isOpen?'Apply now':isScheduled?'Opens soon':'Applications closed';
+   buttonLabel.textContent=isApplied?'Already Applied':isOpen?'Apply now':isScheduled?'Opens soon':'Applications closed';
    const buttonArrow=document.createElement('span');
    buttonArrow.className='apply-event-button-arrow';
    buttonArrow.setAttribute('aria-hidden','true');
    buttonArrow.textContent='↗';
    button.append(buttonLabel,buttonArrow);
-   if(isOpen||isScheduled)button.addEventListener('click',()=>openCmsRegistration(event));
+   if((isOpen||isScheduled)&&!isApplied)button.addEventListener('click',()=>openCmsRegistration(event));
 
    card.append(media,head,title,summary,meta,button);
    container.appendChild(card);
@@ -440,6 +483,15 @@ function initializeApplyEventButtons() {
   if(description)description.textContent='Event availability could not be checked right now.';
  }).finally(()=>container.setAttribute('aria-busy','false'));
 }
+function markEventApplied(eventId) {
+    const button = document.querySelector('.apply-event-button[data-event-id="' + eventId + '"]');
+    if (!button) return;
+    button.disabled = true;
+    button.classList.add('is-applied', 'is-closed-button');
+    const label = button.querySelector('span');
+    if (label) label.textContent = 'Already Applied';
+}
+
 function updateJidoApplyCountdowns(){
  document.querySelectorAll('.apply-countdown[data-opens-at]').forEach(counter=>{
   const target=Number(counter.dataset.opensAt),remaining=target-Date.now();
